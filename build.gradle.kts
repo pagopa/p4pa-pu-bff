@@ -65,7 +65,7 @@ val caffeineVersion = "3.3.1"
 val httpClientVersion = "5.6.6"
 val httpCoreVersion = "5.5.1"
 val kafkaAppender = "0.2.0-RC2"
-val lz4JavaVersion = "1.16.0"
+val kafkaClientVersion = "4.4.0"
 val mapStructVersion = "1.6.3"
 val commonsLang3Version = "3.22.0"
 
@@ -99,10 +99,11 @@ dependencies {
   implementation("org.apache.httpcomponents.core5:httpcore5-h2:$httpCoreVersion")
   implementation("org.apache.httpcomponents.core5:httpcore5:$httpCoreVersion")
   implementation("com.github.danielwegener:logback-kafka-appender:$kafkaAppender") {
-    exclude(group = "org.lz4", module = "lz4-java")
-      exclude(group = "org.xerial.snappy", module = "snappy-java")
+    exclude(group = "org.apache.kafka", module = "kafka-clients")
   }
-  implementation("at.yawk.lz4:lz4-java:$lz4JavaVersion")
+  implementation("org.apache.kafka:kafka-clients:$kafkaClientVersion") {
+    exclude(group = "org.xerial.snappy", module = "snappy-java")
+  }
   implementation("org.mapstruct:mapstruct:$mapStructVersion")
 
   // CVE Security dependencies
@@ -281,7 +282,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "SilRegistry" to "it.gov.pagopa.pu.registries.dto.generated.SilRegistry",
       "RegistrySilEventType" to "it.gov.pagopa.pu.registries.dto.generated.RegistrySilEventType",
       "ScheduleEnum" to "it.gov.pagopa.pu.workflowhub.dto.generated.ScheduleEnum",
-      "RegistrySilEventType" to "it.gov.pagopa.pu.registries.dto.generated.RegistrySilEventType",
       "Assessments" to "it.gov.pagopa.pu.classification.dto.generated.Assessments",
       "PagedClassificationPaidInstallmentsView" to "it.gov.pagopa.pu.classification.dto.generated.PagedClassificationPaidInstallmentsView",
       "CreateAssessmentsDetail" to "it.gov.pagopa.pu.classification.dto.generated.CreateAssessmentsDetail",
@@ -366,7 +366,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "useSpringBoot4" to "true",
       "useJspecify" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -402,7 +401,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "useSpringBoot4" to "true",
       "useJspecify" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -449,7 +447,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "useSpringBoot4" to "true",
       "useJspecify" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -495,7 +492,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "useSpringBoot4" to "true",
       "useJspecify" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
       "useJakartaEe" to "true",
       "useBeanValidation" to "true",
       "serializationLibrary" to "jackson",
@@ -540,7 +536,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "useSpringBoot4" to "true",
       "useJspecify" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -576,7 +571,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "useSpringBoot4" to "true",
       "useJspecify" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -623,7 +617,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "useSpringBoot4" to "true",
       "useJspecify" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -659,7 +652,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "useSpringBoot4" to "true",
       "useJspecify" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",

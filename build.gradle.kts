@@ -67,7 +67,6 @@ val httpCoreVersion = "5.5.1"
 val kafkaAppender = "0.2.0-RC2"
 val kafkaClientVersion = "4.4.0"
 val mapStructVersion = "1.6.3"
-val commonsLang3Version = "3.22.0"
 
 val wiremockVersion = "3.13.2"
 val wiremockSpringBootVersion = "4.4.3"
@@ -87,10 +86,7 @@ dependencies {
   implementation("org.springframework.data:spring-data-commons")
   implementation("io.micrometer:micrometer-tracing-bridge-otel:$micrometerOtelBridgeVersion")
   implementation("io.micrometer:micrometer-registry-prometheus:$micrometerPrometheusVersion")
-  implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springDocOpenApiVersion") {
-    exclude(group = "org.apache.commons", module = "commons-lang3")
-  }
-  implementation("org.apache.commons:commons-lang3:$commonsLang3Version")
+  implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springDocOpenApiVersion")
   implementation("org.openapitools:jackson-databind-nullable:$openApiToolsVersion")
   implementation("org.springframework.data:spring-data-commons")
   implementation("org.springframework.boot:spring-boot-starter-cache")

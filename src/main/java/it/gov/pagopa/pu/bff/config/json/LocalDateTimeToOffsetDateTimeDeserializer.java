@@ -1,6 +1,6 @@
 package it.gov.pagopa.pu.bff.config.json;
 
-import it.gov.pagopa.pu.bff.util.Constants;
+import it.gov.pagopa.pu.bff.utils.Constants;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.core.JsonParser;
 import tools.jackson.databind.DeserializationContext;

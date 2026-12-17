@@ -2,7 +2,7 @@ package it.gov.pagopa.pu.bff.connector.registries.client;
 
 import it.gov.pagopa.pu.bff.connector.registries.config.RegistriesApisHolder;
 import it.gov.pagopa.pu.bff.dto.PagoPaRegistryFiltersDTO;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.registries.client.generated.PagoPaRegistrySearchControllerApi;
 import it.gov.pagopa.pu.registries.dto.generated.PagedModelPagoPaRegistry;
 import org.junit.jupiter.api.AfterEach;

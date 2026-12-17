@@ -30,7 +30,7 @@ import org.springframework.util.CollectionUtils;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static it.gov.pagopa.pu.bff.util.Utilities.checkImmutableField;
+import static it.gov.pagopa.pu.bff.utils.Utilities.checkImmutableField;
 
 @Service
 @Slf4j

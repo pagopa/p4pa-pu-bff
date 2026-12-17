@@ -9,7 +9,7 @@ import it.gov.pagopa.pu.bff.dto.generated.PagedOrganizationOperator;
 import it.gov.pagopa.pu.bff.security.SecurityUtilsTest;
 import it.gov.pagopa.pu.bff.service.operator.OperatorRetrieverService;
 import it.gov.pagopa.pu.bff.service.org_sub_unit.OrgSubUnitRetrieverService;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.organization.dto.generated.OrgSubUnitStatus;
 import it.gov.pagopa.pu.organization.dto.generated.SubUnitType;
 import org.junit.jupiter.api.AfterEach;

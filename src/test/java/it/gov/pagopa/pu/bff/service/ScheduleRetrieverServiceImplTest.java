@@ -4,7 +4,7 @@ import it.gov.pagopa.pu.bff.connector.workflow_hub.WorkflowScheduleService;
 import it.gov.pagopa.pu.bff.dto.generated.ScheduleLastUpdatedTimeDTO;
 import it.gov.pagopa.pu.bff.mapper.WorkflowScheduleMapper;
 import it.gov.pagopa.pu.bff.service.schedule.ScheduleRetrieverServiceImpl;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.workflowhub.dto.generated.ScheduleEnum;
 import it.gov.pagopa.pu.workflowhub.dto.generated.ScheduleInfoDTO;
 import org.junit.jupiter.api.AfterEach;

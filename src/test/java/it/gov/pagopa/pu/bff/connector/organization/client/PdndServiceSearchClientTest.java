@@ -1,7 +1,7 @@
 package it.gov.pagopa.pu.bff.connector.organization.client;
 
 import it.gov.pagopa.pu.bff.connector.organization.config.OrganizationApisHolder;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.organization.client.generated.PdndServiceSearchControllerApi;
 import it.gov.pagopa.pu.organization.dto.generated.CollectionModelPdndService;
 import it.gov.pagopa.pu.organization.dto.generated.PdndService;

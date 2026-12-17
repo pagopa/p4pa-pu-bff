@@ -3,8 +3,8 @@ package it.gov.pagopa.pu.bff.mapper.export_file;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import it.gov.pagopa.pu.bff.dto.generated.ReceiptsArchivingExportFileRequest;
-import it.gov.pagopa.pu.bff.util.DateUtils;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.DateUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.processexecutions.dto.generated.ReceiptsArchivingExportFileFilter;
 import it.gov.pagopa.pu.processexecutions.dto.generated.ReceiptsArchivingExportFileRequestDTO;
 import org.junit.jupiter.api.BeforeEach;

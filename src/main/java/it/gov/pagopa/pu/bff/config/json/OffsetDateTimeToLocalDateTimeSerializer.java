@@ -1,6 +1,6 @@
 package it.gov.pagopa.pu.bff.config.json;
 
-import it.gov.pagopa.pu.bff.util.DateUtils;
+import it.gov.pagopa.pu.bff.utils.DateUtils;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.SerializationContext;

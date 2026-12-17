@@ -3,7 +3,7 @@ package it.gov.pagopa.pu.bff.connector.debt_position;
 import it.gov.pagopa.pu.bff.connector.debt_position.client.SpontaneousFormClient;
 import it.gov.pagopa.pu.bff.connector.debt_position.client.SpontaneousFormEntityClient;
 import it.gov.pagopa.pu.bff.connector.debt_position.client.SpontaneousFormSearchClient;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.debtpositions.dto.generated.PagedModelSpontaneousForm;
 import it.gov.pagopa.pu.debtpositions.dto.generated.SpontaneousForm;
 import org.junit.jupiter.api.AfterEach;

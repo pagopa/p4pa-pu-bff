@@ -1,7 +1,7 @@
 package it.gov.pagopa.pu.bff.performancelogger;
 
 import it.gov.pagopa.pu.bff.security.SecurityUtils;
-import it.gov.pagopa.pu.bff.util.Utilities;
+import it.gov.pagopa.pu.bff.utils.Utilities;
 import jakarta.annotation.Nonnull;
 import org.springframework.http.HttpRequest;
 import org.springframework.http.client.ClientHttpRequestExecution;

@@ -4,7 +4,7 @@ import it.gov.pagopa.pu.bff.dto.generated.ErrorDTO;
 import it.gov.pagopa.pu.bff.dto.generated.ErrorFieldDTO;
 import it.gov.pagopa.pu.bff.exception.transcoder.ExceptionMessageTranscoded;
 import it.gov.pagopa.pu.bff.exception.transcoder.ExceptionMessageTranscoderService;
-import it.gov.pagopa.pu.bff.util.Utilities;
+import it.gov.pagopa.pu.bff.utils.Utilities;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ValidationException;

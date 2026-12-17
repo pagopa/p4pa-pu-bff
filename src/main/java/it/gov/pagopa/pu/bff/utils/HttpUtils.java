@@ -1,4 +1,4 @@
-package it.gov.pagopa.pu.bff.util;
+package it.gov.pagopa.pu.bff.utils;
 
 import it.gov.pagopa.pu.bff.config.rest.HttpClientConfig;
 import org.apache.hc.client5.http.config.ConnectionConfig;

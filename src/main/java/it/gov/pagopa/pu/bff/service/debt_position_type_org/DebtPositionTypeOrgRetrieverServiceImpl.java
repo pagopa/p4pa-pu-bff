@@ -34,8 +34,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static it.gov.pagopa.pu.bff.util.Constants.ZONEID;
-import static it.gov.pagopa.pu.bff.util.Utilities.checkImmutableField;
+import static it.gov.pagopa.pu.bff.utils.Constants.ZONEID;
+import static it.gov.pagopa.pu.bff.utils.Utilities.checkImmutableField;
 
 @Service
 public class DebtPositionTypeOrgRetrieverServiceImpl implements DebtPositionTypeOrgRetrieverService {

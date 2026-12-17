@@ -1,4 +1,4 @@
-package it.gov.pagopa.pu.bff.util;
+package it.gov.pagopa.pu.bff.utils;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static it.gov.pagopa.pu.bff.util.Constants.INSTALLMENT_REMITTANCE_INFORMATION_PLACEHOLDER;
+import static it.gov.pagopa.pu.bff.utils.Constants.INSTALLMENT_REMITTANCE_INFORMATION_PLACEHOLDER;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class UtilitiesTest {

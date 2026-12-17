@@ -1,7 +1,7 @@
 package it.gov.pagopa.pu.bff.config.rest;
 
 import it.gov.pagopa.pu.bff.performancelogger.RestInvokePerformanceLogger;
-import it.gov.pagopa.pu.bff.util.HttpUtils;
+import it.gov.pagopa.pu.bff.utils.HttpUtils;
 import it.gov.pagopa.pu.bff.security.SecurityUtils;
 import jakarta.annotation.Nonnull;
 import lombok.extern.slf4j.Slf4j;

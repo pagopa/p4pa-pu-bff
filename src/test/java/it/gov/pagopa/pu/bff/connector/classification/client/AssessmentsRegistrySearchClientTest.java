@@ -3,7 +3,7 @@ package it.gov.pagopa.pu.bff.connector.classification.client;
 import it.gov.pagopa.pu.bff.connector.classification.config.ClassificationApisHolder;
 import it.gov.pagopa.pu.bff.dto.AssessmentsRegistryFiltersDTO;
 import it.gov.pagopa.pu.bff.exception.common.RestInvokeNotFoundException;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.classification.client.generated.AssessmentsRegistryEntityControllerApi;
 import it.gov.pagopa.pu.classification.client.generated.AssessmentsRegistrySearchControllerApi;
 import it.gov.pagopa.pu.classification.dto.generated.AssessmentsRegistry;

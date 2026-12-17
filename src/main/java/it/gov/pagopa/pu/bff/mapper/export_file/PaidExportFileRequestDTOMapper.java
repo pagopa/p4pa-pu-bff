@@ -1,7 +1,7 @@
 package it.gov.pagopa.pu.bff.mapper.export_file;
 
 import it.gov.pagopa.pu.bff.dto.generated.PaidExportFileRequest;
-import it.gov.pagopa.pu.bff.util.DateUtils;
+import it.gov.pagopa.pu.bff.utils.DateUtils;
 import it.gov.pagopa.pu.processexecutions.dto.generated.PaidExportFileFilter;
 import it.gov.pagopa.pu.processexecutions.dto.generated.PaidExportFileRequestDTO;
 import org.springframework.stereotype.Component;

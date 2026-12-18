@@ -3,16 +3,10 @@ package it.gov.pagopa.pu.bff.connector.organization.config;
 import it.gov.pagopa.pu.bff.config.json.JsonConfig;
 import it.gov.pagopa.pu.bff.connector.BaseApiHolderTest;
 import it.gov.pagopa.pu.organization.dto.generated.*;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.restclient.RestTemplateBuilder;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.web.util.DefaultUriBuilderFactory;
 
 import java.util.Collections;
 
@@ -28,32 +22,28 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
 
   @BeforeEach
   void setUp() {
-    when(restTemplateBuilderMock.build()).thenReturn(restTemplateMock);
-    when(restTemplateMock.getUriTemplateHandler()).thenReturn(new DefaultUriBuilderFactory());
-
     apiClientConfig = OrganizationApiClientConfig.builder()
       .baseUrl("http://example.com")
       .maxAttempts(3)
+      .printBodyWhenError(true)
       .build();
-    apisHolder = new OrganizationApisHolder(apiClientConfig, restTemplateBuilderMock, new JsonConfig().objectMapperJackson3());
+    apisHolder = new OrganizationApisHolder(apiClientConfig, restClientBuilder, new JsonConfig().objectMapperJackson3());
 
-    verifyHttpClientErrorJsonBodyHandlerConfiguration(apisHolder.getOrganizationSearchControllerApi(null));
-  }
-
-  @AfterEach
-  void verifyNoMoreInteractions() {
-    Mockito.verifyNoMoreInteractions(
-      restTemplateBuilderMock,
-      restTemplateMock
-    );
+    verifyApplicationNameConfiguration(apisHolder.getOrganizationSearchControllerApi(null));
   }
 
   @Test
   void testRetryConfiguration() {
     assertRetry(apiClientConfig,
       accessToken -> apisHolder.getOrganizationSearchControllerApi(accessToken)
-        .crudOrganizationsFindByIpaCode("IPACODE"),
-      new ParameterizedTypeReference<>() {}
+        .crudOrganizationsFindByIpaCode("IPACODE")
+    );
+  }
+
+  @Test
+  void testClientErrorHandling() {
+    assertClientErrorTranscodedWithoutRetry(accessToken -> apisHolder.getOrganizationSearchControllerApi(accessToken)
+        .crudOrganizationsFindByIpaCode("IPACODE")
     );
   }
 
@@ -62,7 +52,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getOrganizationSearchControllerApi(accessToken)
         .crudOrganizationsFindByIpaCode("IPACODE"),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -71,7 +60,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getBrokerEntityControllerApi(accessToken)
         .crudGetBroker("BROKERID"),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -80,7 +68,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getTaxonomy(accessToken)
         .crudGetTaxonomy("123"),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload
     );
   }
@@ -90,7 +77,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getTaxonomySearchControllerApi(accessToken)
         .crudTaxonomiesFindByTaxonomyCode(null),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -99,7 +85,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getTaxonomyEntityControllerApi(accessToken)
         .crudTaxonomiesCollectionReasonFindCollectionReasons(null,null,null),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -108,7 +93,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getMacroArea(accessToken)
         .crudTaxonomiesMacroAreaFindMacroAreaCodes(null),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -117,7 +101,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getOrganizationTypes(accessToken)
         .crudTaxonomiesOrganizationTypesFindOrganizationTypes(),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -126,7 +109,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getServiceType(accessToken)
         .crudTaxonomiesServiceTypeFindServiceTypeCodes(null,null),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -135,7 +117,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getTaxonomyCode(accessToken)
         .crudTaxonomiesTaxonomyCodeFindTaxonomyCodes(null,null,null,null),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -144,7 +125,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getOrganizationEntityControllerApi(accessToken)
         .crudGetOrganization("1"),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -153,7 +133,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getOrgSilServiceSearchControllerApi(accessToken)
         .crudOrgSilServicesFindAllByOrganizationIdAndServiceType(1L, OrgSilServiceType.ACTUALIZATION),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -162,7 +141,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getOrgSilServiceEntityControllerApi(accessToken)
         .crudGetOrgsilservice(String.valueOf(1L)),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -172,7 +150,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
       accessToken -> apisHolder.getOrgSilServiceViewSearchControllerApi(accessToken)
         .crudOrgSilServicesViewFindOrgSilServicesByFilters(
           1L,"appName",OrgSilServiceType.ACTUALIZATION,true,0,0,Collections.emptyList()),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -181,7 +158,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getOrganizationSilServiceApi(accessToken)
         .getOrgSilService(1L),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -193,7 +169,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
                 .updateOrganization(new OrganizationUpdateDTO());
         return voidMock;
       },
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -202,7 +177,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getBrokerConfigurationEntityControllerApi(accessToken)
         .crudGetBrokerconfiguration("1"),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -211,7 +185,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getOrgSubUnitEntityControllerApi(accessToken)
         .crudGetOrgsubunit("ID"),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -220,7 +193,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getPdndClientApi(accessToken)
         .getPdndClientsByOrganizationIdAndSubUnitCode(1L, "subUnitCode"),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -232,7 +204,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
           .updateStatus(1L, "subUnitCode", OrgSubUnitStatus.CANCELLED);
         return voidMock;
       },
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -241,7 +212,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getPdndServiceApi(accessToken)
         .savePdndService(1L, new PdndServiceRequestDTO(), "subUnitCode"),
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -252,7 +222,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
         apisHolder.getOrgSubUnitSearchControllerApi(accessToken)
           .crudOrgSubUnitFindAllByOrganizationId(1L)
       ,
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -263,7 +232,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
         apisHolder.getOrgSubUnitOperatorsSearchControllerApi(accessToken)
           .crudOrgSubUnitOperatorsFindByOrganizationIdAndSubUnitCode(1L, "subUnitCode", 0,0,Collections.emptyList())
       ,
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -274,7 +242,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
         apisHolder.getPdndServiceSearchControllerApi(accessToken)
           .crudPdndServicesFindByOrganizationIdAndClientId(1L, "clientId", null)
       ,
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 
@@ -285,7 +252,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
         apisHolder.getOrgSubUnitApi(accessToken)
           .getOrgSubUnitWithNoServiceType(1L, PdndServiceType.SEND)
       ,
-      new ParameterizedTypeReference<>() {},
       apisHolder::unload);
   }
 }

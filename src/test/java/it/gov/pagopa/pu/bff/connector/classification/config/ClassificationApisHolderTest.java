@@ -6,16 +6,10 @@ import it.gov.pagopa.pu.classification.dto.generated.AssessmentStatus;
 import it.gov.pagopa.pu.classification.dto.generated.AssessmentsRegistry;
 import it.gov.pagopa.pu.classification.dto.generated.AssessmentsRegistryStatus;
 import it.gov.pagopa.pu.classification.dto.generated.CreateAssessmentsDetail;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.restclient.RestTemplateBuilder;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.web.util.DefaultUriBuilderFactory;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -28,39 +22,33 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class ClassificationApisHolderTest extends BaseApiHolderTest {
 
-  @Mock
-  private RestTemplateBuilder restTemplateBuilderMock;
-
   private ClassificationApisHolder apisHolder;
   private ClassificationApiClientConfig apiClientConfig;
 
   @BeforeEach
   void setUp() {
-    when(restTemplateBuilderMock.build()).thenReturn(restTemplateMock);
-    when(restTemplateMock.getUriTemplateHandler()).thenReturn(new DefaultUriBuilderFactory());
-
     apiClientConfig = ClassificationApiClientConfig.builder()
       .baseUrl("http://example.com")
       .maxAttempts(3)
+      .printBodyWhenError(true)
       .build();
-    apisHolder = new ClassificationApisHolder(apiClientConfig, restTemplateBuilderMock, new JsonConfig().objectMapperJackson3());
+    apisHolder = new ClassificationApisHolder(apiClientConfig, restClientBuilder, new JsonConfig().objectMapperJackson3());
 
-    verifyHttpClientErrorJsonBodyHandlerConfiguration(apisHolder.getPaymentsReportingViewSearchControllerApi(null));
-  }
-
-  @AfterEach
-  void verifyNoMoreInteractions() {
-    Mockito.verifyNoMoreInteractions(
-      restTemplateBuilderMock,
-      restTemplateMock);
+    verifyApplicationNameConfiguration(apisHolder.getPaymentsReportingViewSearchControllerApi(null));
   }
 
   @Test
   void testRetryConfiguration() {
     assertRetry(apiClientConfig,
       accessToken -> apisHolder.getPaymentsReportingViewSearchControllerApi(accessToken)
-        .crudPaymentsReportingViewFindDistinctByIufAndRegulationUniqueIdentifier(1L, "IUF123", "RUI123", LocalDate.now(), LocalDate.now(), "IUV", 0, 10, Collections.emptyList()),
-      new ParameterizedTypeReference<>() {}
+        .crudPaymentsReportingViewFindDistinctByIufAndRegulationUniqueIdentifier(1L, "IUF123", "RUI123", LocalDate.now(), LocalDate.now(), "IUV", 0, 10, Collections.emptyList())
+    );
+  }
+
+  @Test
+  void testClientErrorHandling() {
+    assertClientErrorTranscodedWithoutRetry(accessToken -> apisHolder.getPaymentsReportingViewSearchControllerApi(accessToken)
+        .crudPaymentsReportingViewFindDistinctByIufAndRegulationUniqueIdentifier(1L, "IUF123", "RUI123", LocalDate.now(), LocalDate.now(), "IUV", 0, 10, Collections.emptyList())
     );
   }
 
@@ -69,8 +57,6 @@ class ClassificationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getPaymentsReportingViewSearchControllerApi(accessToken)
         .crudPaymentsReportingViewFindDistinctByIufAndRegulationUniqueIdentifier(1L, "IUF123", "RUI123", LocalDate.now(), LocalDate.now(), "IUV", 0, 10, Collections.emptyList()),
-      new ParameterizedTypeReference<>() {
-      },
       apisHolder::unload);
   }
 
@@ -79,8 +65,6 @@ class ClassificationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getPaymentsReportingWithReceiptViewSearchControllerApi(accessToken)
         .crudPaymentsReportingWithReceiptViewFindPaymentsReportingByFilters(1L, "IUF123", "iuv", LocalDate.now(), LocalDate.now(), "CODE123","FC123", 0, 10, Collections.emptyList()),
-      new ParameterizedTypeReference<>() {
-      },
       apisHolder::unload);
   }
 
@@ -94,8 +78,6 @@ class ClassificationApisHolderTest extends BaseApiHolderTest {
           "2025", "lastName", LocalDate.now().minusDays(5), LocalDate.now(),
           "doc123", "2025", 0, 10, Collections.emptyList()
         ),
-      new ParameterizedTypeReference<>() {
-      },
       apisHolder::unload
     );
   }
@@ -105,8 +87,6 @@ class ClassificationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getTreasurySearchControllerApi(accessToken)
         .crudTreasuryFindByOrganizationIdAndTreasuryId(1L, "111"),
-      new ParameterizedTypeReference<>() {
-      },
       apisHolder::unload);
   }
 
@@ -115,8 +95,6 @@ class ClassificationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getClassificationsApi(accessToken)
         .getClassificationDetail(1L, 1L),
-      new ParameterizedTypeReference<>() {
-      },
       apisHolder::unload);
   }
 
@@ -129,8 +107,6 @@ class ClassificationApisHolderTest extends BaseApiHolderTest {
           Collections.singleton("code"), "sectionCode", "sectionDescription",
           "officeCode", "officeDescription", "assessmentCode", "assessmentDescription",
           "operatingYear", AssessmentsRegistryStatus.ACTIVE, 0, 0, Collections.emptyList()),
-      new ParameterizedTypeReference<>() {
-      },
       apisHolder::unload);
   }
 
@@ -139,8 +115,6 @@ class ClassificationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getAssessmentsRegistryEntityControllerApi(accessToken)
         .crudGetAssessmentsregistry("1"),
-      new ParameterizedTypeReference<>() {
-      },
       apisHolder::unload);
   }
 
@@ -149,8 +123,6 @@ class ClassificationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getAssessmentsRegistryApi(accessToken)
         .createAssessmentsRegistry(new AssessmentsRegistry()),
-      new ParameterizedTypeReference<>() {
-      },
       apisHolder::unload);
   }
 
@@ -159,8 +131,6 @@ class ClassificationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getAssessmentsControllerApi(accessToken)
         .getPagedAssessmentsList(1L, "assessmentName", OffsetDateTime.now(), OffsetDateTime.now() , "iuv", List.of("code"), AssessmentStatus.ACTIVE, 0, 1, Collections.emptyList()),
-      new ParameterizedTypeReference<>() {
-      },
       apisHolder::unload);
   }
 
@@ -169,8 +139,6 @@ class ClassificationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getAssessmentsDetailSearchControllerApi(accessToken)
         .crudAssessmentsDetailsFindAssessmentsRowsDetail(1L, "iud", "iuv",  LocalDateTime.now(), LocalDateTime.now() , OffsetDateTime.now(), OffsetDateTime.now(), "fiscalCode", 1,1, Collections.emptyList()),
-      new ParameterizedTypeReference<>() {
-      },
       apisHolder::unload);
   }
 
@@ -179,8 +147,6 @@ class ClassificationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getAssessmentsDetailEntityControllerApi(accessToken)
         .crudGetAssessmentsdetail("1"),
-      new ParameterizedTypeReference<>() {
-      },
       apisHolder::unload);
   }
 
@@ -189,8 +155,6 @@ class ClassificationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getAssessmentsEntityControllerApi(accessToken)
         .crudGetAssessments("1"),
-      new ParameterizedTypeReference<>() {
-      },
       apisHolder::unload);
   }
 
@@ -199,8 +163,6 @@ class ClassificationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getAssessmentsDetailApi(accessToken)
         .createAssessmentsDetail(1L,2L,new CreateAssessmentsDetail()),
-      new ParameterizedTypeReference<>() {
-      },
       apisHolder::unload);
   }
 
@@ -222,8 +184,6 @@ class ClassificationApisHolderTest extends BaseApiHolderTest {
     assertAuthenticationShouldBeSetInThreadSafeMode(
       accessToken -> apisHolder.getClassificationSearchControllerApi(accessToken)
         .crudClassificationsFindByFilters(1L, "iuv", "iuf", List.of("code"), Collections.emptyList(), 1,1, Collections.emptyList()),
-      new ParameterizedTypeReference<>() {
-      },
       apisHolder::unload);
   }
 }

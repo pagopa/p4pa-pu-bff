@@ -42,6 +42,8 @@ public class JsonConfig {
    */
   private static JacksonModule configureJackson3DateTimeModule() {
     return new SimpleModule()
+      // FE requires all date-time fields to be in Europe/Rome LocalDateTime
+      .addSerializer(OffsetDateTime.class, new OffsetDateTimeToLocalDateTimeSerializer())
       .addSerializer(LocalDateTime.class, new LocalDateTimeToOffsetDateTimeSerializer())
       .addDeserializer(LocalDateTime.class, new OffsetDateTimeToLocalDateTimeDeserializer())
       .addDeserializer(OffsetDateTime.class, new LocalDateTimeToOffsetDateTimeDeserializer());

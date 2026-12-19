@@ -5,7 +5,7 @@ import it.gov.pagopa.pu.bff.dto.PagoPaRegistryFiltersDTO;
 import it.gov.pagopa.pu.bff.dto.generated.PagedPagoPaRegistry;
 import it.gov.pagopa.pu.bff.security.SecurityUtilsTest;
 import it.gov.pagopa.pu.bff.service.pagopa_registry.PagoPaRegistryRetrieverService;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.registries.dto.generated.PagoPaRegistryDTO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;

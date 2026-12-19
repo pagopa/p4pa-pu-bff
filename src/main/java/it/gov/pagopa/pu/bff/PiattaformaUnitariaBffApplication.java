@@ -1,6 +1,6 @@
 package it.gov.pagopa.pu.bff;
 
-import it.gov.pagopa.pu.bff.util.Constants;
+import it.gov.pagopa.pu.bff.utils.Constants;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;

@@ -4,7 +4,7 @@ import it.gov.pagopa.pu.auth.dto.generated.*;
 import it.gov.pagopa.pu.bff.connector.auth.config.AuthApisHolder;
 import it.gov.pagopa.pu.bff.exception.common.NotFoundException;
 import it.gov.pagopa.pu.bff.exception.common.RestInvokeNotFoundException;
-import it.gov.pagopa.pu.bff.util.PageUtils;
+import it.gov.pagopa.pu.bff.utils.PageUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;

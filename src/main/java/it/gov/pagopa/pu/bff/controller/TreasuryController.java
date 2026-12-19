@@ -6,7 +6,7 @@ import it.gov.pagopa.pu.bff.dto.TreasuryViewFiltersDTO;
 import it.gov.pagopa.pu.bff.dto.generated.PagedTreasuryView;
 import it.gov.pagopa.pu.bff.security.SecurityUtils;
 import it.gov.pagopa.pu.bff.service.treasury.TreasuryRetrieverService;
-import it.gov.pagopa.pu.bff.util.DateUtils;
+import it.gov.pagopa.pu.bff.utils.DateUtils;
 import it.gov.pagopa.pu.classification.dto.generated.Treasury;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;

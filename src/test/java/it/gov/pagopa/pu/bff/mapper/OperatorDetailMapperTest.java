@@ -5,7 +5,7 @@ import it.gov.pagopa.pu.bff.dto.generated.OperatorRole;
 import it.gov.pagopa.pu.bff.dto.generated.OperatorsDetail;
 import it.gov.pagopa.pu.bff.dto.generated.PagedDebtPositionTypeOrgDTO;
 import it.gov.pagopa.pu.bff.exception.InvalidOperatorRoleException;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.debtpositions.dto.generated.DebtPositionType;
 import it.gov.pagopa.pu.debtpositions.dto.generated.PagedModelDebtPositionTypeOrg;
 import it.gov.pagopa.pu.organization.dto.generated.Organization;
@@ -25,9 +25,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class OperatorDetailMapperTest {
 
-  private PodamFactory podamFactory =  TestUtils.getPodamFactory();
-  private PagedDebtPositionTypeOrgDTOMapper pagedDebtPositionTypeOrgDTOMapperMock = Mockito.mock(PagedDebtPositionTypeOrgDTOMapper.class);
-  private OperatorDetailMapper mapper = Mappers.getMapper(OperatorDetailMapper.class);
+  private final PodamFactory podamFactory =  TestUtils.getPodamFactory();
+  private final PagedDebtPositionTypeOrgDTOMapper pagedDebtPositionTypeOrgDTOMapperMock = Mockito.mock(PagedDebtPositionTypeOrgDTOMapper.class);
+  private final OperatorDetailMapper mapper = Mappers.getMapper(OperatorDetailMapper.class);
 
   @Test
   void givenPagedModelDebtPositionTypeOrgAndOperatorDTOWhenMapThenReturnOperatorsDetail() {

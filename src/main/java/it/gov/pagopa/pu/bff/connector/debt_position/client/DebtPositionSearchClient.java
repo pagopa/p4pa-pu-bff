@@ -1,14 +1,12 @@
 package it.gov.pagopa.pu.bff.connector.debt_position.client;
 
 import it.gov.pagopa.pu.bff.connector.debt_position.config.DebtPositionApisHolder;
-import it.gov.pagopa.pu.bff.util.PageUtils;
+import it.gov.pagopa.pu.bff.utils.PageUtils;
 import it.gov.pagopa.pu.debtpositions.dto.generated.PagedModelDebtPosition;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
-@Slf4j
 public class DebtPositionSearchClient {
 
   private final DebtPositionApisHolder debtPositionApisHolder;

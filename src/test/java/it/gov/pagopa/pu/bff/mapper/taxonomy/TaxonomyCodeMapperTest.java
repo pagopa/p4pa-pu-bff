@@ -3,7 +3,7 @@ package it.gov.pagopa.pu.bff.mapper.taxonomy;
 import static org.junit.jupiter.api.Assertions.*;
 
 import it.gov.pagopa.pu.bff.dto.generated.TaxonomyCodeDTO;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import org.junit.jupiter.api.Test;
 
 class TaxonomyCodeMapperTest {

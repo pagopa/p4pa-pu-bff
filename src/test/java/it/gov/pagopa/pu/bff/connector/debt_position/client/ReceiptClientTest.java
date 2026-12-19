@@ -5,7 +5,7 @@ import it.gov.pagopa.pu.bff.dto.FileResourceDTO;
 import it.gov.pagopa.pu.bff.dto.OffsetDateTimeIntervalFilter;
 import it.gov.pagopa.pu.bff.dto.ReceiptViewFiltersDTO;
 import it.gov.pagopa.pu.bff.exception.common.RestInvokeNotFoundException;
-import it.gov.pagopa.pu.bff.util.PageUtils;
+import it.gov.pagopa.pu.bff.utils.PageUtils;
 import it.gov.pagopa.pu.debtpositions.client.generated.ReceiptApi;
 import it.gov.pagopa.pu.debtpositions.client.generated.ReceiptViewSearchControllerApi;
 import it.gov.pagopa.pu.debtpositions.dto.generated.PagedModelReceiptView;

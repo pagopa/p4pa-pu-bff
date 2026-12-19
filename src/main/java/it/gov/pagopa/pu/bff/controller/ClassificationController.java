@@ -5,7 +5,7 @@ import it.gov.pagopa.pu.bff.dto.*;
 import it.gov.pagopa.pu.bff.dto.generated.PagedTreasuredClassificationExtendedDTO;
 import it.gov.pagopa.pu.bff.security.SecurityUtils;
 import it.gov.pagopa.pu.bff.service.classification.ClassificationRetrieverService;
-import it.gov.pagopa.pu.bff.util.DateUtils;
+import it.gov.pagopa.pu.bff.utils.DateUtils;
 import it.gov.pagopa.pu.classification.dto.generated.ClassificationsEnum;
 import it.gov.pagopa.pu.classification.dto.generated.PagedClassificationPaidInstallmentsView;
 import lombok.extern.slf4j.Slf4j;

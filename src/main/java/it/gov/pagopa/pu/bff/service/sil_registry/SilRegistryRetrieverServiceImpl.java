@@ -8,7 +8,7 @@ import it.gov.pagopa.pu.bff.exception.common.NotFoundException;
 import it.gov.pagopa.pu.bff.mapper.SilRegistryMapper;
 import it.gov.pagopa.pu.bff.service.AuthorizationService;
 import it.gov.pagopa.pu.bff.service.organization.OrganizationRetrieverService;
-import it.gov.pagopa.pu.bff.util.DateUtils;
+import it.gov.pagopa.pu.bff.utils.DateUtils;
 import it.gov.pagopa.pu.registries.dto.generated.SilRegistryDTO;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Pageable;

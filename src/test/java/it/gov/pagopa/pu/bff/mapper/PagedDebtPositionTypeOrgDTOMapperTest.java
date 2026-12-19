@@ -2,7 +2,7 @@ package it.gov.pagopa.pu.bff.mapper;
 
 import it.gov.pagopa.pu.bff.dto.generated.DebtPositionTypeOrgDTO;
 import it.gov.pagopa.pu.bff.dto.generated.PagedDebtPositionTypeOrgDTO;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.debtpositions.dto.generated.DebtPositionType;
 import it.gov.pagopa.pu.debtpositions.dto.generated.DebtPositionTypeOrg;
 import it.gov.pagopa.pu.debtpositions.dto.generated.PageMetadata;
@@ -21,8 +21,8 @@ import java.util.Map;
 class PagedDebtPositionTypeOrgDTOMapperTest {
 
   private final PodamFactory podamFactory =  TestUtils.getPodamFactory();
-  private PagedDebtPositionTypeOrgDTOMapper mapper = Mappers.getMapper(PagedDebtPositionTypeOrgDTOMapper.class);
-  private DebtPositionTypeOrgDTOMapper debtPositionTypeOrgDTOMapperMock = Mockito.mock(DebtPositionTypeOrgDTOMapper.class);
+  private final PagedDebtPositionTypeOrgDTOMapper mapper = Mappers.getMapper(PagedDebtPositionTypeOrgDTOMapper.class);
+  private final DebtPositionTypeOrgDTOMapper debtPositionTypeOrgDTOMapperMock = Mockito.mock(DebtPositionTypeOrgDTOMapper.class);
 
   @Test
   void givenEmptyDebtPositionTypesPagedModelDebtPositionTypeOrgWhenMapThenReturnPagedOperatorsDetails() {

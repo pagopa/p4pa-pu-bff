@@ -12,7 +12,7 @@ import it.gov.pagopa.pu.bff.mapper.export_file.PaidExportFileRequestDTOMapper;
 import it.gov.pagopa.pu.bff.mapper.export_file.ReceiptsArchivingExportFileRequestDTOMapper;
 import it.gov.pagopa.pu.bff.service.AuthorizationService;
 import it.gov.pagopa.pu.bff.service.debt_position_type_org.DebtPositionTypeOrgRetrieverService;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.debtpositions.dto.generated.DebtPositionTypeOrg;
 import it.gov.pagopa.pu.processexecutions.dto.generated.*;
 import it.gov.pagopa.pu.processexecutions.dto.generated.ExportFile.ExportFileTypeEnum;
@@ -49,7 +49,7 @@ class ExportFileRetrieverServiceImplTest {
   private final PaidExportFileRequestDTOMapper paidExportFileRequestDTOMapper = new PaidExportFileRequestDTOMapper();
   private final ReceiptsArchivingExportFileRequestDTOMapper receiptsArchivingExportFileRequestDTOMapper = new ReceiptsArchivingExportFileRequestDTOMapper();
 
-  private PodamFactory podamFactory = TestUtils.getPodamFactory();
+  private final PodamFactory podamFactory = TestUtils.getPodamFactory();
   private ExportFileRetrieverService exportFileRetrieverService;
 
   @BeforeEach

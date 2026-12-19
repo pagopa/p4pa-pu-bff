@@ -1,7 +1,7 @@
 package it.gov.pagopa.pu.bff.connector.registries;
 
 import it.gov.pagopa.pu.bff.connector.registries.client.InstallmentRegistrySearchClient;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.registries.dto.generated.CollectionModelInstallmentRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

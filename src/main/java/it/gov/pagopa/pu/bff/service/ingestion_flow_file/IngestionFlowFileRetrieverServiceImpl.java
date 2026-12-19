@@ -6,13 +6,11 @@ import it.gov.pagopa.pu.bff.dto.IngestionFlowFileFiltersDTO;
 import it.gov.pagopa.pu.bff.dto.generated.PagedIngestionFlowFile;
 import it.gov.pagopa.pu.bff.mapper.IngestionFlowFileMapper;
 import it.gov.pagopa.pu.bff.service.AuthorizationService;
-import it.gov.pagopa.pu.bff.util.DateUtils;
-import lombok.extern.slf4j.Slf4j;
+import it.gov.pagopa.pu.bff.utils.DateUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-@Slf4j
 @Service
 public class IngestionFlowFileRetrieverServiceImpl implements IngestionFlowFileRetrieverService {
   private final IngestionFlowFileService ingestionFlowFileService;

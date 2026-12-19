@@ -2,8 +2,8 @@ package it.gov.pagopa.pu.bff.connector.organization.client;
 
 import it.gov.pagopa.pu.bff.connector.organization.config.OrganizationApisHolder;
 import it.gov.pagopa.pu.bff.exception.common.RestInvokeNotFoundException;
-import it.gov.pagopa.pu.bff.util.PageUtils;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.PageUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.organization.client.generated.OrgSilServiceEntityControllerApi;
 import it.gov.pagopa.pu.organization.client.generated.OrgSilServiceSearchControllerApi;
 import it.gov.pagopa.pu.organization.client.generated.OrgSilServiceViewSearchControllerApi;

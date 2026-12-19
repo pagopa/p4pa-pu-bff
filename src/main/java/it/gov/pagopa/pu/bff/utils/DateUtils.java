@@ -1,4 +1,4 @@
-package it.gov.pagopa.pu.bff.util;
+package it.gov.pagopa.pu.bff.utils;
 
 import it.gov.pagopa.pu.bff.dto.LocalDateIntervalFilter;
 import it.gov.pagopa.pu.bff.dto.LocalDateTimeIntervalFilter;
@@ -6,7 +6,7 @@ import it.gov.pagopa.pu.processexecutions.dto.generated.OffsetDateTimeIntervalFi
 
 import java.time.*;
 
-import static it.gov.pagopa.pu.bff.util.Constants.ZONEID;
+import static it.gov.pagopa.pu.bff.utils.Constants.ZONEID;
 
 public class DateUtils {
   private DateUtils() {

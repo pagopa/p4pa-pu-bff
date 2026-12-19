@@ -6,7 +6,7 @@ import it.gov.pagopa.pu.bff.exception.common.NotFoundException;
 import it.gov.pagopa.pu.bff.service.debt_position.DebtPositionRetrieverService;
 import it.gov.pagopa.pu.bff.service.installment_registry.InstallmentRegistryRetrieverService;
 import it.gov.pagopa.pu.bff.service.installment_registry.InstallmentRegistryRetrieverServiceImpl;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.registries.dto.generated.CollectionModelInstallmentRegistry;
 import it.gov.pagopa.pu.registries.dto.generated.InstallmentRegistry;
 import org.junit.jupiter.api.AfterEach;

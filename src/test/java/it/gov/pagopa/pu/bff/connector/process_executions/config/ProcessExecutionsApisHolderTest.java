@@ -12,12 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.mockito.Mockito.when;
-
 @ExtendWith(MockitoExtension.class)
 class ProcessExecutionsApisHolderTest extends BaseApiHolderTest {
-  @Mock
-  private RestTemplateBuilder restTemplateBuilderMock;
 
   private ProcessExecutionsApisHolder apisHolder;
   private ProcessExecutionsApiClientConfig apiClientConfig;
@@ -80,7 +76,7 @@ class ProcessExecutionsApisHolderTest extends BaseApiHolderTest {
       accessToken -> {
         apisHolder.getExportFileControllerApi(accessToken)
           .createPaidExportFile(new PaidExportFileRequestDTO());
-        return voidMock;
+        return null;
       },
       apisHolder::unload
     );

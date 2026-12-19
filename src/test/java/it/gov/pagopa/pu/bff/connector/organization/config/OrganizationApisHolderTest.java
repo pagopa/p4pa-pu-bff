@@ -10,12 +10,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Collections;
 
-import static org.mockito.Mockito.when;
-
 @ExtendWith(MockitoExtension.class)
 class OrganizationApisHolderTest extends BaseApiHolderTest {
-  @Mock
-  private RestTemplateBuilder restTemplateBuilderMock;
 
   private OrganizationApisHolder apisHolder;
   private OrganizationApiClientConfig apiClientConfig;
@@ -167,7 +163,7 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
       accessToken ->{
         apisHolder.getOrganizationApi(accessToken)
                 .updateOrganization(new OrganizationUpdateDTO());
-        return voidMock;
+        return null;
       },
       apisHolder::unload);
   }
@@ -202,7 +198,7 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
       accessToken -> {
         apisHolder.getOrgSubUnitEntityExtendedControllerApi(accessToken)
           .updateStatus(1L, "subUnitCode", OrgSubUnitStatus.CANCELLED);
-        return voidMock;
+        return null;
       },
       apisHolder::unload);
   }

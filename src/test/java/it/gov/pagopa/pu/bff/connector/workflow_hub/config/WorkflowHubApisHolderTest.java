@@ -8,8 +8,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.mockito.Mockito.when;
-
 @ExtendWith(MockitoExtension.class)
 class WorkflowHubApisHolderTest extends BaseApiHolderTest {
 
@@ -26,11 +24,6 @@ class WorkflowHubApisHolderTest extends BaseApiHolderTest {
     apisHolder = new WorkflowHubApisHolder(apiClientConfig, restClientBuilder, new JsonConfig().objectMapperJackson3());
 
     verifyApplicationNameConfiguration(apisHolder.getTaxonomyApi(null));
-  }
-
-  @AfterEach
-  void verifyNoMoreInteractions() {
-    Mockito.verifyNoMoreInteractions(restTemplateBuilderMock, restTemplateMock);
   }
 
   @Test

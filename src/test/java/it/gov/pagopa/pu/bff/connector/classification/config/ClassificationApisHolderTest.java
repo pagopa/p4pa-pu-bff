@@ -17,8 +17,6 @@ import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.List;
 
-import static org.mockito.Mockito.when;
-
 @ExtendWith(MockitoExtension.class)
 class ClassificationApisHolderTest extends BaseApiHolderTest {
 
@@ -172,9 +170,7 @@ class ClassificationApisHolderTest extends BaseApiHolderTest {
       accessToken -> {
         apisHolder.getAssessmentsEntityExtendedControllerApi(accessToken)
                 .updateStatus(1L,2L,AssessmentStatus.ACTIVE);
-        return voidMock;
-      },
-            new ParameterizedTypeReference<>() {
+        return null;
       },
       apisHolder::unload);
   }

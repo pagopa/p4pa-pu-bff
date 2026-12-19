@@ -13,8 +13,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-import static org.mockito.Mockito.when;
-
 @ExtendWith(MockitoExtension.class)
 class DebtPositionApisHolderTest extends BaseApiHolderTest {
 
@@ -220,7 +218,7 @@ class DebtPositionApisHolderTest extends BaseApiHolderTest {
         apisHolder.getDebtPositionTypeOrgApi(accessToken)
           .deleteDebtPositionTypeOrg(
             1L);
-        return voidMock;
+        return null;
       },
       apisHolder::unload);
   }

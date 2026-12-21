@@ -219,20 +219,14 @@ public class ClassificationRetrieverServiceImpl implements ClassificationRetriev
   }
 
   private static List<ClassificationsEnum> getLabels(Organization organization) {
-    Set<ClassificationsEnum> excludedLabels = getExcludedClassificationsEnums(organization);
+    Set<ClassificationsEnum> excludedLabels = getExcludedLabels(organization);
 
     return Arrays.stream(ClassificationsEnum.values())
       .filter(label -> !excludedLabels.contains(label))
       .toList();
   }
 
-  public static Set<String> getExcludedLabels(Organization organization) {
-    return getExcludedClassificationsEnums(organization).stream()
-      .map(ClassificationsEnum::getValue)
-      .collect(Collectors.toSet());
-  }
-
-  private static Set<ClassificationsEnum> getExcludedClassificationsEnums(Organization organization) {
+  private static Set<ClassificationsEnum> getExcludedLabels(Organization organization) {
     Set<ClassificationsEnum> excludedEnums = new HashSet<>();
 
     if (!organization.getFlagPaymentNotification()) {

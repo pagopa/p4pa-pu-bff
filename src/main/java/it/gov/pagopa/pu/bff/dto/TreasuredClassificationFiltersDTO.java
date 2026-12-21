@@ -39,5 +39,5 @@ public class TreasuredClassificationFiltersDTO {
   private String provisionalAe;
   private String provisionalCode;
 
-  private Set<String> excludedLabels;
+  private Set<ClassificationsEnum> excludedLabels;
 }

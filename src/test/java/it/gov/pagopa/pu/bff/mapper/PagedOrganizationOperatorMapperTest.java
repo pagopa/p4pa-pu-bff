@@ -4,7 +4,7 @@ import it.gov.pagopa.pu.auth.dto.generated.OperatorDTO;
 import it.gov.pagopa.pu.auth.dto.generated.OperatorsPage;
 import it.gov.pagopa.pu.bff.dto.generated.OrganizationOperator;
 import it.gov.pagopa.pu.bff.dto.generated.PagedOrganizationOperator;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.organization.dto.generated.Organization;
 import it.gov.pagopa.pu.organization.dto.generated.OrganizationStatus;
 import org.junit.jupiter.api.Assertions;

@@ -1,13 +1,14 @@
 package it.gov.pagopa.pu.bff.connector.classification.config;
 
-import it.gov.pagopa.pu.bff.config.rest.RestTemplateConfig;
-import it.gov.pagopa.pu.classification.controller.ApiClient;
-import it.gov.pagopa.pu.classification.controller.BaseApi;
-import it.gov.pagopa.pu.classification.controller.generated.*;
+import it.gov.pagopa.pu.bff.config.rest.HttpClientErrorJsonBodyHandler;
+import it.gov.pagopa.pu.bff.connector.classification.mapper.ClassificationErrorDTOMapper;
+import it.gov.pagopa.pu.classification.generated.ApiClient;
+import it.gov.pagopa.pu.classification.client.generated.*;
+import it.gov.pagopa.pu.classification.dto.generated.ClassificationErrorDTO;
 import jakarta.annotation.PreDestroy;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
+import tools.jackson.databind.json.JsonMapper;
 
 @Service
 public class ClassificationApisHolder {
@@ -30,17 +31,16 @@ public class ClassificationApisHolder {
   private final AssessmentsEntityExtendedControllerApi assessmentsEntityExtendedControllerApi;
   private final ThreadLocal<String> bearerTokenHolder = new ThreadLocal<>();
 
-  public ClassificationApisHolder(ClassificationApiClientConfig clientConfig,
-                                  RestTemplateBuilder restTemplateBuilder) {
-    RestTemplate restTemplate = restTemplateBuilder.build();
-    ApiClient apiClient = new ApiClient(restTemplate);
+  public ClassificationApisHolder(
+    ClassificationApiClientConfig clientConfig,
+    RestClient.Builder restClientBuilder,
+    JsonMapper jsonMapper
+  ) {
+    RestClient restClient = clientConfig.buildRestClient(restClientBuilder,
+      new HttpClientErrorJsonBodyHandler<>(jsonMapper, "CLASSIFICATION", ClassificationErrorDTO.class, ClassificationErrorDTOMapper::map));
+    ApiClient apiClient = new ApiClient(restClient);
     apiClient.setBasePath(clientConfig.getBaseUrl());
     apiClient.setBearerToken(bearerTokenHolder::get);
-    apiClient.setMaxAttemptsForRetry(Math.max(1, clientConfig.getMaxAttempts()));
-    apiClient.setWaitTimeMillis(clientConfig.getWaitTimeMillis());
-    if (clientConfig.isPrintBodyWhenError()) {
-      restTemplate.setErrorHandler(RestTemplateConfig.bodyPrinterWhenError("CLASSIFICATION"));
-    }
 
     this.paymentsReportingViewSearchControllerApi = new PaymentsReportingViewSearchControllerApi(apiClient);
     this.paymentsReportingSearchControllerApi = new PaymentsReportingSearchControllerApi(apiClient);
@@ -129,7 +129,7 @@ public class ClassificationApisHolder {
     return getApi(accessToken, assessmentsEntityExtendedControllerApi);
   }
 
-  private <T extends BaseApi> T getApi(String accessToken, T api) {
+  private <T> T getApi(String accessToken, T api) {
     bearerTokenHolder.set(accessToken);
     return api;
   }

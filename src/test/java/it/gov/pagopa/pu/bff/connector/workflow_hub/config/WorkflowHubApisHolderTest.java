@@ -1,54 +1,59 @@
 package it.gov.pagopa.pu.bff.connector.workflow_hub.config;
 
+import it.gov.pagopa.pu.bff.config.json.JsonConfig;
 import it.gov.pagopa.pu.bff.connector.BaseApiHolderTest;
 import it.gov.pagopa.pu.workflowhub.dto.generated.ScheduleEnum;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.restclient.RestTemplateBuilder;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.web.util.DefaultUriBuilderFactory;
 
 @ExtendWith(MockitoExtension.class)
 class WorkflowHubApisHolderTest extends BaseApiHolderTest {
-  private WorkflowHubApisHolder workflowHubApisHolder;
-  @Mock
-  private RestTemplateBuilder restTemplateBuilderMock;
+
+  private WorkflowHubApisHolder apisHolder;
+  private WorkflowHubApiClientConfig apiClientConfig;
 
   @BeforeEach
   void setUp() {
-    Mockito.when(restTemplateBuilderMock.build()).thenReturn(restTemplateMock);
-    Mockito.when(restTemplateMock.getUriTemplateHandler()).thenReturn(new DefaultUriBuilderFactory());
-    WorkflowHubApiClientConfig clientConfig = WorkflowHubApiClientConfig.builder()
+    apiClientConfig = WorkflowHubApiClientConfig.builder()
       .baseUrl("http://example.com")
+      .maxAttempts(3)
+      .printBodyWhenError(true)
       .build();
-    workflowHubApisHolder = new WorkflowHubApisHolder(clientConfig, restTemplateBuilderMock);
+    apisHolder = new WorkflowHubApisHolder(apiClientConfig, restClientBuilder, new JsonConfig().objectMapperJackson3());
+
+    verifyApplicationNameConfiguration(apisHolder.getTaxonomyApi(null));
   }
 
-  @AfterEach
-  void verifyNoMoreInteractions() {
-    Mockito.verifyNoMoreInteractions(restTemplateBuilderMock, restTemplateMock);
+  @Test
+  void testRetryConfiguration() {
+    assertRetry(apiClientConfig,
+      accessToken -> apisHolder.getTaxonomyApi(accessToken)
+        .synchronizeTaxonomy()
+    );
+  }
+
+  @Test
+  void testClientErrorHandling() {
+    assertClientErrorTranscodedWithoutRetry(accessToken -> apisHolder.getTaxonomyApi(accessToken)
+        .synchronizeTaxonomy()
+    );
   }
 
   @Test
   void whenGetTaxonomyApiThenAuthenticationShouldBeSetInThreadSafeMode() throws InterruptedException {
     assertAuthenticationShouldBeSetInThreadSafeMode(
-      accessToken -> workflowHubApisHolder.getTaxonomyApi(accessToken)
+      accessToken -> apisHolder.getTaxonomyApi(accessToken)
         .synchronizeTaxonomy(),
-      new ParameterizedTypeReference<>() {},
-      workflowHubApisHolder::unload);
+      apisHolder::unload);
   }
 
   @Test
   void whenGetScheduleApiThenAuthenticationShouldBeSetInThreadSafeMode() throws InterruptedException {
     assertAuthenticationShouldBeSetInThreadSafeMode(
-      accessToken -> workflowHubApisHolder.getScheduleApi(accessToken)
+      accessToken -> apisHolder.getScheduleApi(accessToken)
         .getScheduleInfo(ScheduleEnum.PAYMENTS_REPORTING_PAGOPA_BROKERS_FETCH),
-      new ParameterizedTypeReference<>() {},
-      workflowHubApisHolder::unload);
+      apisHolder::unload);
   }
 }

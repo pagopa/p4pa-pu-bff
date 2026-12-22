@@ -7,7 +7,7 @@ import it.gov.pagopa.pu.bff.dto.generated.UserInfoDTO;
 import it.gov.pagopa.pu.bff.mapper.UserInfoDTOMapper;
 import it.gov.pagopa.pu.bff.security.SecurityUtilsTest;
 import it.gov.pagopa.pu.bff.service.AuthorizationService;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -55,10 +55,6 @@ class AuthenticationControllerTest {
       authorizationServiceMock,
       userInfoDTOMapperMock
     );
-  }
-
-  @AfterEach
-  void clearContext(){
     SecurityUtilsTest.clearSecurityContext();
   }
 
@@ -76,7 +72,7 @@ class AuthenticationControllerTest {
 
   @Test
   void testGetUserInfo() {
-    Mockito.when(userInfoDTOMapperMock.mapToDTO(loggedUser)).thenReturn(UserInfoDTO.builder().userId("test").build());
+    when(userInfoDTOMapperMock.mapToDTO(loggedUser)).thenReturn(UserInfoDTO.builder().userId("test").build());
 
     ResponseEntity<UserInfoDTO> response = authenticationController.getUserInfo();
 
@@ -94,10 +90,23 @@ class AuthenticationControllerTest {
 
   @Test
   void testRevokeToken() {
-    doNothing().when(authorizationServiceMock).logout(accessToken);
+    doNothing().when(authorizationServiceMock).logout(accessToken, accessToken);
 
-    ResponseEntity<Void> response = authenticationController.logout();
+    ResponseEntity<Void> response = authenticationController.logout(accessToken);
 
     assertEquals(HttpStatus.OK, response.getStatusCode());
   }
+
+  @Test
+  void whenRefreshTokenThenOk() {
+    String refreshToken = "validIdToken";
+
+    when(authorizationServiceMock.refreshToken(refreshToken)).thenReturn(accessTokenDTO);
+
+    ResponseEntity<AccessToken> response = authenticationController.refreshToken(refreshToken);
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertSame(accessTokenDTO, response.getBody());
+  }
+
 }

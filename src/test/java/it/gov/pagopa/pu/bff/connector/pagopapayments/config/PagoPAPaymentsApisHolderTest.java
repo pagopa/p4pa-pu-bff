@@ -1,50 +1,52 @@
 package it.gov.pagopa.pu.bff.connector.pagopapayments.config;
 
+import it.gov.pagopa.pu.bff.config.json.JsonConfig;
 import it.gov.pagopa.pu.bff.connector.BaseApiHolderTest;
 import it.gov.pagopa.pu.debtpositions.dto.generated.DebtPositionDTO;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.restclient.RestTemplateBuilder;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.web.util.DefaultUriBuilderFactory;
 
 @ExtendWith(MockitoExtension.class)
 class PagoPAPaymentsApisHolderTest extends BaseApiHolderTest {
-  @Mock
-  private RestTemplateBuilder restTemplateBuilderMock;
 
-  private PagoPAPaymentsApisHolder pagoPAPaymentsApisHolder;
+  private PagoPAPaymentsApisHolder apisHolder;
+  private PagoPAPaymentsApiClientConfig apiClientConfig;
 
   @BeforeEach
   void setUp() {
-    Mockito.when(restTemplateBuilderMock.build()).thenReturn(restTemplateMock);
-    Mockito.when(restTemplateMock.getUriTemplateHandler()).thenReturn(new DefaultUriBuilderFactory());
-    PagoPAPaymentsApiClientConfig clientConfig = PagoPAPaymentsApiClientConfig.builder()
+    apiClientConfig = PagoPAPaymentsApiClientConfig.builder()
       .baseUrl("http://example.com")
+      .maxAttempts(3)
+      .printBodyWhenError(true)
       .build();
-    pagoPAPaymentsApisHolder = new PagoPAPaymentsApisHolder(clientConfig, restTemplateBuilderMock);
+    apisHolder = new PagoPAPaymentsApisHolder(apiClientConfig, restClientBuilder, new JsonConfig().objectMapperJackson3());
+
+    verifyApplicationNameConfiguration(apisHolder.getPrintPaymentNoticeControllerApi(null));
   }
 
-  @AfterEach
-  void verifyNoMoreInteractions() {
-    Mockito.verifyNoMoreInteractions(
-      restTemplateBuilderMock,
-      restTemplateMock
+  @Test
+  void testRetryConfiguration() {
+    assertRetry(apiClientConfig,
+      accessToken -> apisHolder.getPrintPaymentNoticeControllerApi(accessToken)
+        .generateNotice("iuv",new DebtPositionDTO())
+    );
+  }
+
+  @Test
+  void testClientErrorHandling() {
+    assertClientErrorTranscodedWithoutRetry(accessToken -> apisHolder.getPrintPaymentNoticeControllerApi(accessToken)
+        .generateNotice("iuv",new DebtPositionDTO())
     );
   }
 
   @Test
   void whenGetPrintPaymentNoticeControllerApiThenAuthenticationShouldBeSetInThreadSafeMode() throws InterruptedException {
     assertAuthenticationShouldBeSetInThreadSafeMode(
-      accessToken -> pagoPAPaymentsApisHolder.getPrintPaymentNoticeControllerApi(accessToken)
+      accessToken -> apisHolder.getPrintPaymentNoticeControllerApi(accessToken)
         .generateNotice("iuv",new DebtPositionDTO()),
-      new ParameterizedTypeReference<>() {},
-      pagoPAPaymentsApisHolder::unload
+      apisHolder::unload
     );
   }
 }

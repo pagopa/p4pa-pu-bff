@@ -1,20 +1,19 @@
-import java.util.*
-import com.github.jk1.license.render.*
-import com.github.jk1.license.filter.*
+import com.github.jk1.license.filter.SpdxLicenseBundleNormalizer
+import com.github.jk1.license.render.XmlReportRenderer
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.api.tasks.testing.logging.TestLogEvent
+import java.util.*
 
 plugins {
   java
-  id("org.springframework.boot") version "4.0.6"
+  id("org.springframework.boot") version "4.2.1"
   id("io.spring.dependency-management") version "1.1.7"
   jacoco
-  id("org.sonarqube") version "7.2.3.7755"
-  id("com.github.ben-manes.versions") version "0.54.0"
-  id("org.openapi.generator") version "7.21.0"
-  id("org.ajoberstar.grgit") version "5.3.2"
-  id("com.gorylenko.gradle-git-properties") version "2.5.7"
-  id("com.github.jk1.dependency-license-report") version "3.1.2"
+  id("org.sonarqube") version "7.6.0.18749"
+  id("org.openapi.generator") version "7.28.0"
+  id("org.ajoberstar.grgit") version "5.3.3"
+  id("com.gorylenko.gradle-git-properties") version "4.0.2"
+  id("com.github.jk1.dependency-license-report") version "3.1.6"
 }
 
 group = "it.gov.pagopa.payhub"
@@ -27,11 +26,19 @@ java {
   }
 }
 
+tasks.withType<JavaCompile>().configureEach {
+  options.encoding = "UTF-8"
+  options.compilerArgs.addAll(listOf("-Xlint:unchecked", "-Xmaxwarns", "-1", "-Xlint:deprecation"))
+}
+
 configurations {
   compileOnly {
     extendsFrom(configurations.annotationProcessor.get())
   }
   compileClasspath {
+    resolutionStrategy.activateDependencyLocking()
+  }
+  runtimeClasspath {
     resolutionStrategy.activateDependencyLocking()
   }
 }
@@ -42,7 +49,7 @@ licenseReport {
   outputDir = "$projectDir/dependency-licenses"
   filters = arrayOf(SpdxLicenseBundleNormalizer())
 }
-tasks.classes {
+tasks.dependencies {
   finalizedBy(tasks.generateLicenseReport)
 }
 
@@ -50,19 +57,24 @@ repositories {
   mavenCentral()
 }
 
-val springDocOpenApiVersion = "3.0.3"
-val janinoVersion = "3.1.12"
-val openApiToolsVersion = "0.2.10"
-val micrometerVersion = "1.6.5"
-val caffeineVersion = "3.2.3"
-val httpClientVersion = "5.6.1"
-val httpCoreVersion = "5.4.2"
+val springDocOpenApiVersion = "3.3.0"
+val openApiToolsVersion = "0.2.13"
+val micrometerOtelBridgeVersion = "1.8.1"
+val micrometerPrometheusVersion = "1.18.1"
+val caffeineVersion = "3.3.1"
+val httpClientVersion = "5.7"
+val httpCoreVersion = "5.5.1"
+val kafkaAppender = "0.2.0-RC2"
+val kafkaClientVersion = "4.4.0"
 val mapStructVersion = "1.6.3"
-val commonsLang3Version = "3.20.0"
 
-val wiremockVersion = "3.13.2"
-val wiremockSpringBootVersion = "4.2.1"
+val wiremockVersion = "3.13.3"
+val wiremockSpringBootVersion = "4.4.5"
 val podamVersion = "8.0.2.RELEASE"
+
+// CVE Security dependencies
+val snappyJavaVersion = "1.1.10.9"
+val lz4JavaVersion = "1.11.4"
 
 dependencies {
   implementation("org.springframework.boot:spring-boot-starter-webmvc")
@@ -72,21 +84,28 @@ dependencies {
   implementation("org.springframework.boot:spring-boot-starter-actuator")
   implementation("org.springframework.boot:spring-boot-starter-security")
   implementation("org.springframework.data:spring-data-commons")
-  implementation("io.micrometer:micrometer-tracing-bridge-otel:$micrometerVersion")
-  implementation("io.micrometer:micrometer-registry-prometheus")
-  implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springDocOpenApiVersion") {
-    exclude(group = "org.apache.commons", module = "commons-lang3")
-  }
-  implementation("org.apache.commons:commons-lang3:$commonsLang3Version")
-  implementation("org.codehaus.janino:janino:$janinoVersion")
+  implementation("io.micrometer:micrometer-tracing-bridge-otel:$micrometerOtelBridgeVersion")
+  implementation("io.micrometer:micrometer-registry-prometheus:$micrometerPrometheusVersion")
+  implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springDocOpenApiVersion")
   implementation("org.openapitools:jackson-databind-nullable:$openApiToolsVersion")
   implementation("org.springframework.data:spring-data-commons")
   implementation("org.springframework.boot:spring-boot-starter-cache")
   implementation("com.github.ben-manes.caffeine:caffeine:$caffeineVersion")
   implementation("org.apache.httpcomponents.client5:httpclient5:$httpClientVersion")
+  implementation("org.apache.httpcomponents.core5:httpcore5-h2:$httpCoreVersion")
   implementation("org.apache.httpcomponents.core5:httpcore5:$httpCoreVersion")
-  implementation("org.mapstruct:mapstruct:${mapStructVersion}")
+  implementation("com.github.danielwegener:logback-kafka-appender:$kafkaAppender") {
+    exclude(group = "org.apache.kafka", module = "kafka-clients")
+  }
+  implementation("org.apache.kafka:kafka-clients:$kafkaClientVersion") {
+    exclude(group = "org.xerial.snappy", module = "snappy-java")
+      exclude(group = "at.yawk.lz4", module = "lz4-java")
+  }
+  implementation("org.mapstruct:mapstruct:$mapStructVersion")
 
+  // CVE Security dependencies
+  implementation("org.xerial.snappy:snappy-java:$snappyJavaVersion")
+  implementation("at.yawk.lz4:lz4-java:$lz4JavaVersion")
 
   compileOnly("org.projectlombok:lombok")
   annotationProcessor("org.projectlombok:lombok")
@@ -116,10 +135,10 @@ dependencies {
 }
 tasks {
   jar {
-      from("${rootProject.projectDir}") {
-          include("LICENSE.md")
-          into("META-INF")
-      }
+    from("${rootProject.projectDir}") {
+      include("LICENSE.md")
+      into("META-INF")
+    }
   }
   test {
     jvmArgs("-javaagent:${mockitoAgent.asPath}")
@@ -140,12 +159,32 @@ val projectInfo = mapOf(
   "version" to project.version
 )
 
+configure<SourceSetContainer> {
+  named("main") {
+    java.srcDir("$projectDir/build/generated/src/main/java")
+  }
+}
+
+springBoot {
+  buildInfo()
+  mainClass.value("it.gov.pagopa.pu.bff.PiattaformaUnitariaBffApplication")
+}
+
+tasks.named<com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask>("dependencyUpdates") {
+  revision = "release"
+  outputFormatter = "json"
+  checkForGradleUpdate = false
+  checkEmbeddedKotlin = false
+  rejectPreReleases = true
+}
+
 tasks {
   val processResources by getting(ProcessResources::class) {
     filesMatching("**/application.yml") {
       expand(projectInfo)
     }
   }
+  processResources.dependsOn("dependenciesBuild")
 }
 
 tasks.compileJava {
@@ -167,17 +206,6 @@ tasks.register("dependenciesBuild") {
     "openApiGenerateREGISTRIES",
     "openApiGenerateWORKFLOWHUB"
   )
-}
-
-configure<SourceSetContainer> {
-  named("main") {
-    java.srcDir("$projectDir/build/generated/src/main/java")
-  }
-}
-
-springBoot {
-  buildInfo()
-  mainClass.value("it.gov.pagopa.pu.bff.PiattaformaUnitariaBffApplication")
 }
 
 tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("openApiGenerateBFF") {
@@ -206,6 +234,9 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "ReceiptView" to "it.gov.pagopa.pu.debtpositions.dto.generated.ReceiptView",
       "ReceiptOriginType" to "it.gov.pagopa.pu.debtpositions.dto.generated.ReceiptOriginType",
       "DebtPositionTypeOrg" to "it.gov.pagopa.pu.debtpositions.dto.generated.DebtPositionTypeOrg",
+      "DebtPositionTypeOrgBalanceCostDTO" to "it.gov.pagopa.pu.debtpositions.dto.generated.DebtPositionTypeOrgBalanceCostDTO",
+      "DebtPositionTypeOrgBalanceCostType" to "it.gov.pagopa.pu.debtpositions.dto.generated.DebtPositionTypeOrgBalanceCostType",
+      "DebtPositionTypeOrgBalanceCost" to "it.gov.pagopa.pu.debtpositions.dto.generated.DebtPositionTypeOrgBalanceCost",
       "DebtPositionTypeOrgWithCount" to "it.gov.pagopa.pu.debtpositions.dto.generated.DebtPositionTypeOrgWithCount",
       "InstallmentView" to "it.gov.pagopa.pu.debtpositions.dto.generated.InstallmentViewDTO",
       "PaymentsReportingView" to "it.gov.pagopa.pu.classification.dto.generated.PaymentsReportingView",
@@ -248,7 +279,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "SilRegistry" to "it.gov.pagopa.pu.registries.dto.generated.SilRegistry",
       "RegistrySilEventType" to "it.gov.pagopa.pu.registries.dto.generated.RegistrySilEventType",
       "ScheduleEnum" to "it.gov.pagopa.pu.workflowhub.dto.generated.ScheduleEnum",
-      "RegistrySilEventType" to "it.gov.pagopa.pu.registries.dto.generated.RegistrySilEventType",
       "Assessments" to "it.gov.pagopa.pu.classification.dto.generated.Assessments",
       "PagedClassificationPaidInstallmentsView" to "it.gov.pagopa.pu.classification.dto.generated.PagedClassificationPaidInstallmentsView",
       "CreateAssessmentsDetail" to "it.gov.pagopa.pu.classification.dto.generated.CreateAssessmentsDetail",
@@ -260,25 +290,47 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "CreateClientRequest" to "it.gov.pagopa.pu.auth.dto.generated.CreateClientRequest",
       "AssessmentsRegistryExtendedDTO" to "it.gov.pagopa.pu.bff.dto.AssessmentsRegistryExtendedDTO",
       "TreasuredClassificationExtendedDTO" to "it.gov.pagopa.pu.bff.dto.TreasuredClassificationExtendedDTO",
-      "Organization" to "it.gov.pagopa.pu.organization.dto.generated.OrganizationDetailDTO",
+      "OrganizationUpdateDTO" to "it.gov.pagopa.pu.organization.dto.generated.OrganizationUpdateDTO",
       "OrganizationStatus" to "it.gov.pagopa.pu.organization.dto.generated.OrganizationStatus",
       "SpontaneousForm" to "it.gov.pagopa.pu.debtpositions.dto.generated.SpontaneousForm",
       "SpontaneousFormStructure" to "it.gov.pagopa.pu.debtpositions.dto.generated.SpontaneousFormStructure",
-      "OrganizationAdditionalLanguage" to "it.gov.pagopa.pu.organization.dto.generated.OrganizationAdditionalLanguage"
+      "OrganizationAdditionalLanguage" to "it.gov.pagopa.pu.organization.dto.generated.OrganizationAdditionalLanguage",
+      "OrgSubUnit" to "it.gov.pagopa.pu.organization.dto.generated.OrgSubUnit",
+      "OrgSubUnitStatus" to "it.gov.pagopa.pu.organization.dto.generated.OrgSubUnitStatus",
+      "SubUnitType" to "it.gov.pagopa.pu.organization.dto.generated.SubUnitType",
+      "OrgSubUnitRequestBody" to "it.gov.pagopa.pu.organization.dto.generated.OrgSubUnitRequestBody",
+      "PdndClientNoSecretDTO" to "it.gov.pagopa.pu.organization.dto.generated.PdndClientNoSecretDTO",
+      "PdndClientDTO" to "it.gov.pagopa.pu.organization.dto.generated.PdndClientDTO",
+      "PdndServiceRequestDTO" to "it.gov.pagopa.pu.organization.dto.generated.PdndServiceRequestDTO",
+      "PdndService" to "it.gov.pagopa.pu.organization.dto.generated.PdndService",
+      "PdndServiceType" to "it.gov.pagopa.pu.organization.dto.generated.PdndServiceType",
+      "PdndServiceView" to "it.gov.pagopa.pu.organization.dto.generated.PdndServiceView",
+      "OrgAndSubUnitDTO" to "it.gov.pagopa.pu.organization.dto.generated.OrgAndSubUnitDTO",
+      "OrganizationApiKey" to "it.gov.pagopa.pu.organization.dto.generated.OrganizationApiKey",
+      "OrganizationApiKeys" to "it.gov.pagopa.pu.organization.dto.generated.OrganizationApiKeys",
+      "OrganizationApiKeyType" to "it.gov.pagopa.pu.organization.dto.generated.OrganizationApiKeyType",
+      "PagedPdndServiceView" to "it.gov.pagopa.pu.organization.dto.generated.PagedPdndServiceView",
+      "PagedPdndClientView" to "it.gov.pagopa.pu.organization.dto.generated.PagedPdndClientView",
+      "PdndServiceUpdateDTO" to "it.gov.pagopa.pu.organization.dto.generated.PdndServiceUpdateDTO"
     )
   )
   configOptions.set(
     mapOf(
+      "generateJsonIncludeAnnotations" to "true",
+      "generateJsonSetterNullsAnnotations" to "false",
       "dateLibrary" to "java8",
       "requestMappingMode" to "api_interface",
-      "useSpringBoot3" to "true",
+      "useSpringBoot4" to "true",
+      "useJspecify" to "true",
+      "useJackson3" to "true",
+      "openApiNullable" to "false",
       "interfaceOnly" to "true",
       "useTags" to "true",
       "useBeanValidation" to "true",
       "generateConstructorWithAllArgs" to "true",
       "generatedConstructorWithRequiredArgs" to "true",
       "enumPropertyNaming" to "original",
-      "additionalModelTypeAnnotations" to "@lombok.experimental.SuperBuilder(toBuilder = true)"
+      "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
 }
@@ -299,7 +351,8 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
   generatorName.set("java")
   remoteInputSpec.set("https://raw.githubusercontent.com/pagopa/p4pa-doc/refs/heads/main/openapi/$targetEnv/internal/p4pa-auth.openapi.yaml")
   outputDir.set("$projectDir/build/generated")
-  apiPackage.set("it.gov.pagopa.pu.auth.controller.generated")
+  invokerPackage.set("it.gov.pagopa.pu.auth.generated")
+  apiPackage.set("it.gov.pagopa.pu.auth.client.generated")
   modelPackage.set("it.gov.pagopa.pu.auth.dto.generated")
   configOptions.set(
     mapOf(
@@ -307,7 +360,9 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "openApiNullable" to "false",
       "dateLibrary" to "java8",
       "serializableModel" to "true",
-      "useSpringBoot3" to "true",
+      "useSpringBoot4" to "true",
+      "useJspecify" to "true",
+      "useJackson3" to "true",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -316,10 +371,12 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "generateConstructorWithAllArgs" to "true",
       "generatedConstructorWithRequiredArgs" to "true",
       "enumPropertyNaming" to "original",
-      "additionalModelTypeAnnotations" to "@lombok.experimental.SuperBuilder(toBuilder = true)"
+      "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
+
+  workerIsolation.set("process")
 }
 
 tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("openApiGenerateORGANIZATION") {
@@ -329,7 +386,8 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
   generatorName.set("java")
   remoteInputSpec.set("https://raw.githubusercontent.com/pagopa/p4pa-doc/refs/heads/main/openapi/$targetEnv/internal/p4pa-organization.generated.openapi.json")
   outputDir.set("$projectDir/build/generated")
-  apiPackage.set("it.gov.pagopa.pu.organization.controller.generated")
+  invokerPackage.set("it.gov.pagopa.pu.organization.generated")
+  apiPackage.set("it.gov.pagopa.pu.organization.client.generated")
   modelPackage.set("it.gov.pagopa.pu.organization.dto.generated")
   configOptions.set(
     mapOf(
@@ -337,7 +395,9 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "openApiNullable" to "false",
       "dateLibrary" to "java8",
       "serializableModel" to "true",
-      "useSpringBoot3" to "true",
+      "useSpringBoot4" to "true",
+      "useJspecify" to "true",
+      "useJackson3" to "true",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -346,10 +406,12 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "generateConstructorWithAllArgs" to "true",
       "generatedConstructorWithRequiredArgs" to "true",
       "enumPropertyNaming" to "original",
-      "additionalModelTypeAnnotations" to "@lombok.experimental.SuperBuilder(toBuilder = true)"
+      "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
+
+  workerIsolation.set("process")
 }
 
 tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("openApiGenerateDEBTPOSITIONS") {
@@ -359,7 +421,8 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
   generatorName.set("java")
   remoteInputSpec.set("https://raw.githubusercontent.com/pagopa/p4pa-doc/refs/heads/main/openapi/$targetEnv/internal/p4pa-debt-positions.generated.openapi.json")
   outputDir.set("$projectDir/build/generated")
-  apiPackage.set("it.gov.pagopa.pu.debtpositions.controller.generated")
+  invokerPackage.set("it.gov.pagopa.pu.debtpositions.generated")
+  apiPackage.set("it.gov.pagopa.pu.debtpositions.client.generated")
   modelPackage.set("it.gov.pagopa.pu.debtpositions.dto.generated")
   typeMappings.set(
     mapOf(
@@ -378,7 +441,9 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "openApiNullable" to "false",
       "dateLibrary" to "java8",
       "serializableModel" to "true",
-      "useSpringBoot3" to "true",
+      "useSpringBoot4" to "true",
+      "useJspecify" to "true",
+      "useJackson3" to "true",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -387,7 +452,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "generateConstructorWithAllArgs" to "true",
       "generatedConstructorWithRequiredArgs" to "true",
       "enumPropertyNaming" to "original",
-      "additionalModelTypeAnnotations" to "@lombok.experimental.SuperBuilder(toBuilder = true)"
+      "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
   additionalProperties.set(
@@ -395,7 +460,9 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "removeEnumValuePrefix" to "false"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
+
+  workerIsolation.set("process")
 }
 
 tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("openApiGeneratePROCESSEXECUTIONS") {
@@ -405,7 +472,8 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
   generatorName.set("java")
   remoteInputSpec.set("https://raw.githubusercontent.com/pagopa/p4pa-doc/refs/heads/main/openapi/$targetEnv/internal/p4pa-process-executions.generated.openapi.json")
   outputDir.set("$projectDir/build/generated")
-  apiPackage.set("it.gov.pagopa.pu.processexecutions.controller.generated")
+  invokerPackage.set("it.gov.pagopa.pu.processexecutions.generated")
+  apiPackage.set("it.gov.pagopa.pu.processexecutions.client.generated")
   modelPackage.set("it.gov.pagopa.pu.processexecutions.dto.generated")
   typeMappings.set(
     mapOf(
@@ -418,7 +486,9 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "openApiNullable" to "false",
       "dateLibrary" to "java8",
       "serializableModel" to "true",
-      "useSpringBoot3" to "true",
+      "useSpringBoot4" to "true",
+      "useJspecify" to "true",
+      "useJackson3" to "true",
       "useJakartaEe" to "true",
       "useBeanValidation" to "true",
       "serializationLibrary" to "jackson",
@@ -426,10 +496,12 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "generateConstructorWithAllArgs" to "true",
       "generatedConstructorWithRequiredArgs" to "true",
       "enumPropertyNaming" to "original",
-      "additionalModelTypeAnnotations" to "@lombok.experimental.SuperBuilder(toBuilder = true)"
+      "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
+
+  workerIsolation.set("process")
 }
 
 tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("openApiGenerateCLASSIFICATION") {
@@ -439,7 +511,8 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
   generatorName.set("java")
   remoteInputSpec.set("https://raw.githubusercontent.com/pagopa/p4pa-doc/refs/heads/main/openapi/$targetEnv/internal/p4pa-classification.generated.openapi.json")
   outputDir.set("$projectDir/build/generated")
-  apiPackage.set("it.gov.pagopa.pu.classification.controller.generated")
+  invokerPackage.set("it.gov.pagopa.pu.classification.generated")
+  apiPackage.set("it.gov.pagopa.pu.classification.client.generated")
   modelPackage.set("it.gov.pagopa.pu.classification.dto.generated")
   typeMappings.set(
     mapOf(
@@ -457,7 +530,9 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "openApiNullable" to "false",
       "dateLibrary" to "java8",
       "serializableModel" to "true",
-      "useSpringBoot3" to "true",
+      "useSpringBoot4" to "true",
+      "useJspecify" to "true",
+      "useJackson3" to "true",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -466,10 +541,12 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "generateConstructorWithAllArgs" to "true",
       "generatedConstructorWithRequiredArgs" to "true",
       "enumPropertyNaming" to "original",
-      "additionalModelTypeAnnotations" to "@lombok.experimental.SuperBuilder(toBuilder = true)"
+      "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
+
+  workerIsolation.set("process")
 }
 
 tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("openApiGeneratePAGOPAPAYMENTS") {
@@ -479,7 +556,8 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
   generatorName.set("java")
   remoteInputSpec.set("https://raw.githubusercontent.com/pagopa/p4pa-doc/refs/heads/main/openapi/$targetEnv/internal/p4pa-pagopa-payments.openapi.yaml")
   outputDir.set("$projectDir/build/generated")
-  apiPackage.set("it.gov.pagopa.pu.pagopapayments.controller.generated")
+  invokerPackage.set("it.gov.pagopa.pu.pagopapayments.generated")
+  apiPackage.set("it.gov.pagopa.pu.pagopapayments.client.generated")
   modelPackage.set("it.gov.pagopa.pu.pagopapayments.dto.generated")
   configOptions.set(
     mapOf(
@@ -487,7 +565,9 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "openApiNullable" to "false",
       "dateLibrary" to "java8",
       "serializableModel" to "true",
-      "useSpringBoot3" to "true",
+      "useSpringBoot4" to "true",
+      "useJspecify" to "true",
+      "useJackson3" to "true",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -496,7 +576,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "generateConstructorWithAllArgs" to "true",
       "generatedConstructorWithRequiredArgs" to "true",
       "enumPropertyNaming" to "original",
-      "additionalModelTypeAnnotations" to "@lombok.experimental.SuperBuilder(toBuilder = true)"
+      "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
   typeMappings.set(
@@ -510,7 +590,9 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "Resource" to "org.springframework.core.io.Resource"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
+
+  workerIsolation.set("process")
 }
 
 tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("openApiGenerateREGISTRIES") {
@@ -520,7 +602,8 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
   generatorName.set("java")
   remoteInputSpec.set("https://raw.githubusercontent.com/pagopa/p4pa-doc/refs/heads/main/openapi/$targetEnv/internal/p4pa-registries.generated.openapi.json")
   outputDir.set("$projectDir/build/generated")
-  apiPackage.set("it.gov.pagopa.pu.registries.controller.generated")
+  invokerPackage.set("it.gov.pagopa.pu.registries.generated")
+  apiPackage.set("it.gov.pagopa.pu.registries.client.generated")
   modelPackage.set("it.gov.pagopa.pu.registries.dto.generated")
   configOptions.set(
     mapOf(
@@ -528,7 +611,9 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "openApiNullable" to "false",
       "dateLibrary" to "java8",
       "serializableModel" to "true",
-      "useSpringBoot3" to "true",
+      "useSpringBoot4" to "true",
+      "useJspecify" to "true",
+      "useJackson3" to "true",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -537,10 +622,12 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "generateConstructorWithAllArgs" to "true",
       "generatedConstructorWithRequiredArgs" to "true",
       "enumPropertyNaming" to "original",
-      "additionalModelTypeAnnotations" to "@lombok.experimental.SuperBuilder(toBuilder = true)"
+      "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
+
+  workerIsolation.set("process")
 }
 
 tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("openApiGenerateWORKFLOWHUB") {
@@ -550,7 +637,8 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
   generatorName.set("java")
   remoteInputSpec.set("https://raw.githubusercontent.com/pagopa/p4pa-doc/refs/heads/main/openapi/$targetEnv/internal/p4pa-workflow-hub.generated.openapi.json")
   outputDir.set("$projectDir/build/generated")
-  apiPackage.set("it.gov.pagopa.pu.workflowhub.controller.generated")
+  invokerPackage.set("it.gov.pagopa.pu.workflowhub.generated")
+  apiPackage.set("it.gov.pagopa.pu.workflowhub.client.generated")
   modelPackage.set("it.gov.pagopa.pu.workflowhub.dto.generated")
   configOptions.set(
     mapOf(
@@ -558,7 +646,9 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "openApiNullable" to "false",
       "dateLibrary" to "java8",
       "serializableModel" to "true",
-      "useSpringBoot3" to "true",
+      "useSpringBoot4" to "true",
+      "useJspecify" to "true",
+      "useJackson3" to "true",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -570,5 +660,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "additionalModelTypeAnnotations" to "@lombok.experimental.SuperBuilder"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
+
+  workerIsolation.set("process")
 }

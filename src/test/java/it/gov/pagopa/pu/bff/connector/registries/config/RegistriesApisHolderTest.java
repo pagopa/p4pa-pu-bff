@@ -1,99 +1,96 @@
 package it.gov.pagopa.pu.bff.connector.registries.config;
 
+import it.gov.pagopa.pu.bff.config.json.JsonConfig;
 import it.gov.pagopa.pu.bff.connector.BaseApiHolderTest;
 import it.gov.pagopa.pu.registries.dto.generated.RegistryOutcome;
 import it.gov.pagopa.pu.registries.dto.generated.RegistryPagoPaEventType;
 import it.gov.pagopa.pu.registries.dto.generated.RegistrySilEventType;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.restclient.RestTemplateBuilder;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.web.util.DefaultUriBuilderFactory;
 
 import java.time.OffsetDateTime;
 import java.util.Collections;
 
 @ExtendWith(MockitoExtension.class)
-class RegistriesApisHolderTest  extends BaseApiHolderTest {
-    @Mock
-    private RestTemplateBuilder restTemplateBuilderMock;
+class RegistriesApisHolderTest extends BaseApiHolderTest {
 
-    private RegistriesApisHolder registriesApisHolder;
+  private RegistriesApisHolder apisHolder;
+  private RegistriesApiClientConfig apiClientConfig;
 
-    @BeforeEach
-    void setUp() {
-        Mockito.when(restTemplateBuilderMock.build()).thenReturn(restTemplateMock);
-        Mockito.when(restTemplateMock.getUriTemplateHandler()).thenReturn(new DefaultUriBuilderFactory());
-        RegistriesApiClientConfig clientConfig = RegistriesApiClientConfig.builder()
-                .baseUrl("http://example.com")
-                .build();
-        registriesApisHolder = new RegistriesApisHolder(clientConfig, restTemplateBuilderMock);
-    }
+  @BeforeEach
+  void setUp() {
+    apiClientConfig = RegistriesApiClientConfig.builder()
+      .baseUrl("http://example.com")
+      .maxAttempts(3)
+      .printBodyWhenError(true)
+      .build();
+    apisHolder = new RegistriesApisHolder(apiClientConfig, restClientBuilder, new JsonConfig().objectMapperJackson3());
 
-    @AfterEach
-    void verifyNoMoreInteractions() {
-        Mockito.verifyNoMoreInteractions(
-            restTemplateBuilderMock,
-            restTemplateMock
-        );
-    }
+    verifyApplicationNameConfiguration(apisHolder.getDebtPositionRegistrySearchControllerApi(null));
+  }
 
-    @Test
-    void whenGetDebtPositionRegistrySearchControllerApiThenAuthenticationShouldBeSetInThreadSafeMode() throws InterruptedException {
-        assertAuthenticationShouldBeSetInThreadSafeMode(
-            accessToken -> registriesApisHolder.getDebtPositionRegistrySearchControllerApi(accessToken)
-                .crudDebtPositionRegistriesFindAllByDebtPositionId(null),
-            new ParameterizedTypeReference<>() {},
-            registriesApisHolder::unload);
-    }
+  @Test
+  void testRetryConfiguration() {
+    assertRetry(apiClientConfig,
+      accessToken -> apisHolder.getDebtPositionRegistrySearchControllerApi(accessToken)
+        .crudDebtPositionRegistriesFindAllByDebtPositionId(null)
+    );
+  }
+
+  @Test
+  void testClientErrorHandling() {
+    assertClientErrorTranscodedWithoutRetry(accessToken -> apisHolder.getDebtPositionRegistrySearchControllerApi(accessToken)
+        .crudDebtPositionRegistriesFindAllByDebtPositionId(null)
+    );
+  }
+
+  @Test
+  void whenGetDebtPositionRegistrySearchControllerApiThenAuthenticationShouldBeSetInThreadSafeMode() throws InterruptedException {
+    assertAuthenticationShouldBeSetInThreadSafeMode(
+      accessToken -> apisHolder.getDebtPositionRegistrySearchControllerApi(accessToken)
+        .crudDebtPositionRegistriesFindAllByDebtPositionId(null),
+      apisHolder::unload);
+  }
 
   @Test
   void whenGetInstallmentRegistrySearchControllerApiThenAuthenticationShouldBeSetInThreadSafeMode() throws InterruptedException {
     assertAuthenticationShouldBeSetInThreadSafeMode(
-      accessToken -> registriesApisHolder.getInstallmentRegistrySearchControllerApi(accessToken)
+      accessToken -> apisHolder.getInstallmentRegistrySearchControllerApi(accessToken)
         .crudInstallmentRegistriesFindAllByDebtPositionId(null),
-      new ParameterizedTypeReference<>() {},
-      registriesApisHolder::unload);
+      apisHolder::unload);
   }
 
   @Test
   void whenGetPagoPaRegistrySearchControllerApiThenAuthenticationShouldBeSetInThreadSafeMode() throws InterruptedException {
     assertAuthenticationShouldBeSetInThreadSafeMode(
-      accessToken -> registriesApisHolder.getPagoPaRegistrySearchControllerApi(accessToken)
-        .crudPagopaRegistriesSearchByFilters(RegistryPagoPaEventType.GPD_createPosition, OffsetDateTime.now(),OffsetDateTime.now(),"orgFiscalCode","iuv", RegistryOutcome.OK,0,10, Collections.emptyList()),
-      new ParameterizedTypeReference<>() {},
-      registriesApisHolder::unload);
+      accessToken -> apisHolder.getPagoPaRegistrySearchControllerApi(accessToken)
+        .crudPagopaRegistriesSearchByFilters(RegistryPagoPaEventType.GPD_createPosition, OffsetDateTime.now(), OffsetDateTime.now(), "orgFiscalCode", "iuv", RegistryOutcome.OK, 0, 10, Collections.emptyList()),
+      apisHolder::unload);
   }
 
   @Test
   void whenGetSilRegistryApiThenAuthenticationShouldBeSetInThreadSafeMode() throws InterruptedException {
     assertAuthenticationShouldBeSetInThreadSafeMode(
-      accessToken -> registriesApisHolder.getSilRegistryApi(accessToken)
+      accessToken -> apisHolder.getSilRegistryApi(accessToken)
         .getSilRegistry("666"),
-      new ParameterizedTypeReference<>() {},
-      registriesApisHolder::unload);
+      apisHolder::unload);
   }
 
   @Test
   void whenGetPagoPaRegistryApiThenAuthenticationShouldBeSetInThreadSafeMode() throws InterruptedException {
     assertAuthenticationShouldBeSetInThreadSafeMode(
-      accessToken -> registriesApisHolder.getPagoPaRegistryApi(accessToken)
+      accessToken -> apisHolder.getPagoPaRegistryApi(accessToken)
         .getPagoPaRegistry("pagoPaRegistryId"),
-      new ParameterizedTypeReference<>() {},
-      registriesApisHolder::unload);
+      apisHolder::unload);
   }
 
   @Test
   void whenGetSilRegistrySearchControllerApiThenAuthenticationShouldBeSetInThreadSafeMode() throws InterruptedException {
     assertAuthenticationShouldBeSetInThreadSafeMode(
-      accessToken -> registriesApisHolder.getSilRegistrySearchControllerApi(accessToken)
-        .crudSilRegistriesSearchByFilters(RegistrySilEventType.PTPR_pivotSILAutorizzaImportFlusso, OffsetDateTime.now(),OffsetDateTime.now(),"orgFiscalCode","iuv",RegistryOutcome.OK, 0,10, Collections.emptyList()),
-      new ParameterizedTypeReference<>() {},
-      registriesApisHolder::unload);
+      accessToken -> apisHolder.getSilRegistrySearchControllerApi(accessToken)
+        .crudSilRegistriesSearchByFilters(RegistrySilEventType.PTPR_pivotSILAutorizzaImportFlusso, OffsetDateTime.now(), OffsetDateTime.now(), "orgFiscalCode", "iuv", RegistryOutcome.OK, 0, 10, Collections.emptyList()),
+      apisHolder::unload);
   }
 }

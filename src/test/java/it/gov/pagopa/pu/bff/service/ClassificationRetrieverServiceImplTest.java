@@ -25,7 +25,7 @@ import it.gov.pagopa.pu.bff.dto.LocalDateIntervalFilter;
 import it.gov.pagopa.pu.bff.dto.OffsetDateTimeIntervalFilter;
 import it.gov.pagopa.pu.bff.dto.TreasuredClassificationFiltersDTO;
 import it.gov.pagopa.pu.bff.dto.generated.PagedTreasuredClassificationExtendedDTO;
-import it.gov.pagopa.pu.bff.exception.ResourceNotFoundException;
+import it.gov.pagopa.pu.bff.exception.common.NotFoundException;
 import it.gov.pagopa.pu.bff.mapper.ClassificationDetailDTOMapper;
 import it.gov.pagopa.pu.bff.mapper.TreasuredClassificationExtendedDTOMapper;
 import it.gov.pagopa.pu.bff.service.classification.ClassificationRetrieverServiceImpl;
@@ -194,7 +194,7 @@ class ClassificationRetrieverServiceImplTest {
         .validateOperator(organizationId, "dummyCode",
           loggedUser.getMappedExternalUserId(), accessToken);
 
-      ResourceNotFoundException ex = assertThrows(ResourceNotFoundException.class,
+      NotFoundException ex = assertThrows(NotFoundException.class,
         () -> classificationRetrieverService.getTreasuredClassification(
           organizationId, filtersDTO, "dummyCode", pageable, loggedUser, accessToken));
 
@@ -258,10 +258,10 @@ class ClassificationRetrieverServiceImplTest {
       ArgumentCaptor<TreasuredClassificationFiltersDTO> captor = ArgumentCaptor.forClass(TreasuredClassificationFiltersDTO.class);
       verify(classificationServiceMock).getTreasuredClassifications(eq(organizationId), captor.capture(), eq(pageable), eq(accessToken));
 
-      Set<String> excluded = captor.getValue().getExcludedLabels();
-      assertTrue(excluded.contains(ClassificationsEnum.RT_NO_IUD.getValue()));
-      assertTrue(excluded.contains(ClassificationsEnum.IUD_NO_RT.getValue()));
-      assertTrue(excluded.contains(ClassificationsEnum.RT_IUF.getValue()));
+      Set<ClassificationsEnum> excluded = captor.getValue().getExcludedLabels();
+      assertTrue(excluded.contains(ClassificationsEnum.RT_NO_IUD));
+      assertTrue(excluded.contains(ClassificationsEnum.IUD_NO_RT));
+      assertTrue(excluded.contains(ClassificationsEnum.RT_IUF));
       assertEquals(3, excluded.size());
     }
   }
@@ -320,13 +320,13 @@ class ClassificationRetrieverServiceImplTest {
       ArgumentCaptor<TreasuredClassificationFiltersDTO> captor = ArgumentCaptor.forClass(TreasuredClassificationFiltersDTO.class);
       verify(classificationServiceMock).getTreasuredClassifications(eq(organizationId), captor.capture(), eq(pageable), eq(accessToken));
 
-      Set<String> excluded = captor.getValue().getExcludedLabels();
-      assertTrue(excluded.contains(ClassificationsEnum.RT_TES.getValue()));
-      assertTrue(excluded.contains(ClassificationsEnum.RT_IUF_TES.getValue()));
-      assertTrue(excluded.contains(ClassificationsEnum.IUF_NO_TES.getValue()));
-      assertTrue(excluded.contains(ClassificationsEnum.TES_NO_IUF_OR_IUV.getValue()));
-      assertTrue(excluded.contains(ClassificationsEnum.IUF_TES_DIV_IMP.getValue()));
-      assertTrue(excluded.contains(ClassificationsEnum.TES_NO_MATCH.getValue()));
+      Set<ClassificationsEnum> excluded = captor.getValue().getExcludedLabels();
+      assertTrue(excluded.contains(ClassificationsEnum.RT_TES));
+      assertTrue(excluded.contains(ClassificationsEnum.RT_IUF_TES));
+      assertTrue(excluded.contains(ClassificationsEnum.IUF_NO_TES));
+      assertTrue(excluded.contains(ClassificationsEnum.TES_NO_IUF_OR_IUV));
+      assertTrue(excluded.contains(ClassificationsEnum.IUF_TES_DIV_IMP));
+      assertTrue(excluded.contains(ClassificationsEnum.TES_NO_MATCH));
       assertEquals(6, excluded.size());
     }
   }
@@ -385,15 +385,15 @@ class ClassificationRetrieverServiceImplTest {
       ArgumentCaptor<TreasuredClassificationFiltersDTO> captor = ArgumentCaptor.forClass(TreasuredClassificationFiltersDTO.class);
       verify(classificationServiceMock).getTreasuredClassifications(eq(organizationId), captor.capture(), eq(pageable), eq(accessToken));
 
-      Set<String> excluded = captor.getValue().getExcludedLabels();
-      assertTrue(excluded.contains(ClassificationsEnum.RT_NO_IUD.getValue()));
-      assertTrue(excluded.contains(ClassificationsEnum.IUD_NO_RT.getValue()));
-      assertTrue(excluded.contains(ClassificationsEnum.RT_TES.getValue()));
-      assertTrue(excluded.contains(ClassificationsEnum.RT_IUF_TES.getValue()));
-      assertTrue(excluded.contains(ClassificationsEnum.IUF_NO_TES.getValue()));
-      assertTrue(excluded.contains(ClassificationsEnum.TES_NO_IUF_OR_IUV.getValue()));
-      assertTrue(excluded.contains(ClassificationsEnum.IUF_TES_DIV_IMP.getValue()));
-      assertTrue(excluded.contains(ClassificationsEnum.TES_NO_MATCH.getValue()));
+      Set<ClassificationsEnum> excluded = captor.getValue().getExcludedLabels();
+      assertTrue(excluded.contains(ClassificationsEnum.RT_NO_IUD));
+      assertTrue(excluded.contains(ClassificationsEnum.IUD_NO_RT));
+      assertTrue(excluded.contains(ClassificationsEnum.RT_TES));
+      assertTrue(excluded.contains(ClassificationsEnum.RT_IUF_TES));
+      assertTrue(excluded.contains(ClassificationsEnum.IUF_NO_TES));
+      assertTrue(excluded.contains(ClassificationsEnum.TES_NO_IUF_OR_IUV));
+      assertTrue(excluded.contains(ClassificationsEnum.IUF_TES_DIV_IMP));
+      assertTrue(excluded.contains(ClassificationsEnum.TES_NO_MATCH));
       assertEquals(8, excluded.size());
     }
   }
@@ -752,7 +752,7 @@ class ClassificationRetrieverServiceImplTest {
         accessToken
       );
 
-      ResourceNotFoundException ex = assertThrows(ResourceNotFoundException.class,
+      NotFoundException ex = assertThrows(NotFoundException.class,
         () -> classificationRetrieverService.getClassificationDetail(
           organizationId, classificationId, loggedUser, accessToken));
 
@@ -970,7 +970,7 @@ class ClassificationRetrieverServiceImplTest {
       when(assessmentsServiceMock.getAssessmentsById(assessmentId, accessToken))
         .thenReturn(null);
 
-      ResourceNotFoundException ex = assertThrows(ResourceNotFoundException.class, () ->
+      NotFoundException ex = assertThrows(NotFoundException.class, () ->
         classificationRetrieverService.getPaidInstallments(organizationId, assessmentId, filters, pageable, loggedUser, accessToken)
       );
 
@@ -1004,7 +1004,7 @@ class ClassificationRetrieverServiceImplTest {
       when(assessmentsServiceMock.getAssessmentsById(assessmentId, accessToken))
         .thenReturn(assessment);
 
-      ResourceNotFoundException ex = assertThrows(ResourceNotFoundException.class, () ->
+      NotFoundException ex = assertThrows(NotFoundException.class, () ->
         classificationRetrieverService.getPaidInstallments(organizationId, assessmentId, filters, pageable, loggedUser, accessToken)
       );
 

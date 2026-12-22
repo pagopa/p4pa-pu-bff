@@ -3,7 +3,7 @@ package it.gov.pagopa.pu.bff.mapper;
 import it.gov.pagopa.pu.bff.dto.generated.PagedPaymentsReportingRow;
 import it.gov.pagopa.pu.bff.dto.generated.PaymentsReportingDetailDTO;
 import it.gov.pagopa.pu.bff.dto.generated.ReceiptDetailDTO;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.classification.dto.generated.PagedModelPaymentsReportingWithReceiptView;
 import it.gov.pagopa.pu.classification.dto.generated.PaymentsReporting;
 import it.gov.pagopa.pu.debtpositions.dto.generated.InstallmentStatus;
@@ -119,6 +119,7 @@ class PaymentsReportingMapperTest {
       .payDate(LocalDate.now())
       .acquiringDate(LocalDate.now())
       .revision(1)
+      .deleted(false)
       .build();
     ReceiptDetailDTO receiptDetailDTO = ReceiptDetailDTO.builder()
       .debtor(
@@ -182,6 +183,7 @@ class PaymentsReportingMapperTest {
       .payDate(LocalDate.now())
       .acquiringDate(LocalDate.now())
       .revision(1)
+      .deleted(false)
       .build();
 
     PaymentsReportingDetailDTO expected = PaymentsReportingDetailDTO.builder()

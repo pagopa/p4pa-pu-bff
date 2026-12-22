@@ -1,14 +1,15 @@
 package it.gov.pagopa.pu.bff.connector.workflow_hub.config;
 
-import it.gov.pagopa.pu.bff.config.rest.RestTemplateConfig;
-import it.gov.pagopa.pu.workflowhub.controller.ApiClient;
-import it.gov.pagopa.pu.workflowhub.controller.BaseApi;
-import it.gov.pagopa.pu.workflowhub.controller.generated.ScheduleApi;
-import it.gov.pagopa.pu.workflowhub.controller.generated.TaxonomyApi;
+import it.gov.pagopa.pu.bff.config.rest.HttpClientErrorJsonBodyHandler;
+import it.gov.pagopa.pu.bff.connector.workflow_hub.mapper.WorkflowErrorDTOMapper;
+import it.gov.pagopa.pu.workflowhub.generated.ApiClient;
+import it.gov.pagopa.pu.workflowhub.client.generated.ScheduleApi;
+import it.gov.pagopa.pu.workflowhub.client.generated.TaxonomyApi;
+import it.gov.pagopa.pu.workflowhub.dto.generated.WorkflowErrorDTO;
 import jakarta.annotation.PreDestroy;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
+import tools.jackson.databind.json.JsonMapper;
 
 @Service
 public class WorkflowHubApisHolder {
@@ -18,17 +19,14 @@ public class WorkflowHubApisHolder {
 
   public WorkflowHubApisHolder(
     WorkflowHubApiClientConfig clientConfig,
-    RestTemplateBuilder restTemplateBuilder
+    RestClient.Builder restClientBuilder,
+    JsonMapper jsonMapper
   ) {
-    RestTemplate restTemplate = restTemplateBuilder.build();
-    ApiClient apiClient = new ApiClient(restTemplate);
+    RestClient restClient = clientConfig.buildRestClient(restClientBuilder,
+      new HttpClientErrorJsonBodyHandler<>(jsonMapper, "WORKFLOW-HUB", WorkflowErrorDTO.class, WorkflowErrorDTOMapper::map));
+    ApiClient apiClient = new ApiClient(restClient);
     apiClient.setBasePath(clientConfig.getBaseUrl());
     apiClient.setBearerToken(bearerTokenHolder::get);
-    apiClient.setMaxAttemptsForRetry(Math.max(1, clientConfig.getMaxAttempts()));
-    apiClient.setWaitTimeMillis(clientConfig.getWaitTimeMillis());
-    if (clientConfig.isPrintBodyWhenError()) {
-      restTemplate.setErrorHandler(RestTemplateConfig.bodyPrinterWhenError("WORKFLOW-HUB"));
-    }
 
     this.taxonomyApi = new TaxonomyApi(apiClient);
     this.scheduleApi = new ScheduleApi(apiClient);
@@ -47,7 +45,7 @@ public class WorkflowHubApisHolder {
     return getApi(accessToken, scheduleApi);
   }
 
-  private <T extends BaseApi> T getApi(String accessToken, T api) {
+  private <T> T getApi(String accessToken, T api) {
     bearerTokenHolder.set(accessToken);
     return api;
   }

@@ -1,24 +1,25 @@
 package it.gov.pagopa.pu.bff.service;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import com.github.tomakehurst.wiremock.WireMockServer;
-import org.wiremock.spring.ConfigureWireMock;
-import org.wiremock.spring.EnableWireMock;
-import org.wiremock.spring.InjectWireMock;
 import it.gov.pagopa.pu.bff.config.CoreServiceHealthStatusConfig;
 import it.gov.pagopa.pu.bff.config.MonitoringServiceConf;
 import it.gov.pagopa.pu.bff.dto.generated.ServiceStatus;
-import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.web.client.RestClient;
+import org.wiremock.spring.ConfigureWireMock;
+import org.wiremock.spring.EnableWireMock;
+import org.wiremock.spring.InjectWireMock;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest(
   classes = {CoreHealthIndicatorService.class, CoreHealthIndicatorServiceTest.CoreHealthIndicatorServiceTestConfiguration.class},
@@ -40,8 +41,8 @@ class CoreHealthIndicatorServiceTest {
   @TestConfiguration
   public static class CoreHealthIndicatorServiceTestConfiguration {
     @Bean
-    public RestTemplateBuilder restTemplateBuilder() {
-      return new RestTemplateBuilder();
+    public RestClient.Builder restClientBuilder() {
+      return RestClient.builder();
     }
   }
   @Test

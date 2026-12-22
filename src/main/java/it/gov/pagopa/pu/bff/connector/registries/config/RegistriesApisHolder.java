@@ -1,13 +1,14 @@
 package it.gov.pagopa.pu.bff.connector.registries.config;
 
-import it.gov.pagopa.pu.bff.config.rest.RestTemplateConfig;
-import it.gov.pagopa.pu.registries.controller.ApiClient;
-import it.gov.pagopa.pu.registries.controller.BaseApi;
-import it.gov.pagopa.pu.registries.controller.generated.*;
+import it.gov.pagopa.pu.bff.config.rest.HttpClientErrorJsonBodyHandler;
+import it.gov.pagopa.pu.bff.connector.registries.mapper.RegistriesErrorDTOMapper;
+import it.gov.pagopa.pu.registries.generated.ApiClient;
+import it.gov.pagopa.pu.registries.client.generated.*;
+import it.gov.pagopa.pu.registries.dto.generated.ErrorDTO;
 import jakarta.annotation.PreDestroy;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
+import tools.jackson.databind.json.JsonMapper;
 
 @Service
 public class RegistriesApisHolder {
@@ -22,17 +23,14 @@ public class RegistriesApisHolder {
 
   public RegistriesApisHolder(
     RegistriesApiClientConfig clientConfig,
-    RestTemplateBuilder restTemplateBuilder
+    RestClient.Builder restClientBuilder,
+    JsonMapper jsonMapper
   ) {
-    RestTemplate restTemplate = restTemplateBuilder.build();
-    ApiClient apiClient = new ApiClient(restTemplate);
+    RestClient restClient = clientConfig.buildRestClient(restClientBuilder,
+      new HttpClientErrorJsonBodyHandler<>(jsonMapper, "REGISTRIES", ErrorDTO.class, RegistriesErrorDTOMapper::map));
+    ApiClient apiClient = new ApiClient(restClient);
     apiClient.setBasePath(clientConfig.getBaseUrl());
     apiClient.setBearerToken(bearerTokenHolder::get);
-    apiClient.setMaxAttemptsForRetry(Math.max(1, clientConfig.getMaxAttempts()));
-    apiClient.setWaitTimeMillis(clientConfig.getWaitTimeMillis());
-    if (clientConfig.isPrintBodyWhenError()) {
-      restTemplate.setErrorHandler(RestTemplateConfig.bodyPrinterWhenError("REGISTRIES"));
-    }
 
     this.debtPositionRegistrySearchControllerApi = new DebtPositionRegistrySearchControllerApi(apiClient);
     this.installmentRegistrySearchControllerApi = new InstallmentRegistrySearchControllerApi(apiClient);
@@ -89,7 +87,7 @@ public class RegistriesApisHolder {
     return getApi(accessToken, pagoPaRegistryApi);
   }
 
-  private <T extends BaseApi> T getApi(String accessToken, T api) {
+  private <T> T getApi(String accessToken, T api) {
     bearerTokenHolder.set(accessToken);
     return api;
   }

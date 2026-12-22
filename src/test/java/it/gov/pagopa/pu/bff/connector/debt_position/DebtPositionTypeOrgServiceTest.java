@@ -11,7 +11,7 @@ import it.gov.pagopa.pu.bff.connector.debt_position.client.DebtPositionTypeOrgCl
 import it.gov.pagopa.pu.bff.connector.debt_position.client.DebtPositionTypeOrgSearchClient;
 import it.gov.pagopa.pu.bff.connector.debt_position.client.DebtPositionTypeOrgWithCountClient;
 import it.gov.pagopa.pu.bff.dto.OperatorDetailsFiltersDTO;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.debtpositions.dto.generated.CollectionModelDebtPositionTypeOrg;
 import it.gov.pagopa.pu.debtpositions.dto.generated.CollectionModelDebtPositionTypeOrgCountByOrganizationId;
 import it.gov.pagopa.pu.debtpositions.dto.generated.DebtPositionTypeOrg;
@@ -285,6 +285,21 @@ class DebtPositionTypeOrgServiceTest {
         Arguments.of(1L, true),
         Arguments.of(2L, true)
     );
+  }
+
+  @Test
+  void whenGetByOrganizationIdAndCodeThenInvokeClient() {
+    Long organizationId = 1L;
+    String code = "CODE";
+    String accessToken = "ACCESSTOKEN";
+    DebtPositionTypeOrg expectedResult = new DebtPositionTypeOrg();
+
+    when(debtPositionTypeOrgSearchClientMock.getByOrganizationIdAndCode(organizationId, code, accessToken))
+      .thenReturn(expectedResult);
+
+    DebtPositionTypeOrg result = service.getByOrganizationIdAndCode(organizationId, code, accessToken);
+
+    assertSame(expectedResult, result);
   }
 }
 

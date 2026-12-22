@@ -5,12 +5,12 @@ import it.gov.pagopa.pu.bff.connector.registries.SilRegistryService;
 import it.gov.pagopa.pu.bff.dto.OffsetDateTimeIntervalFilter;
 import it.gov.pagopa.pu.bff.dto.SilRegistryFiltersDTO;
 import it.gov.pagopa.pu.bff.dto.generated.PagedSilRegistry;
-import it.gov.pagopa.pu.bff.exception.ResourceNotFoundException;
+import it.gov.pagopa.pu.bff.exception.common.NotFoundException;
 import it.gov.pagopa.pu.bff.mapper.SilRegistryMapper;
 import it.gov.pagopa.pu.bff.service.organization.OrganizationRetrieverService;
 import it.gov.pagopa.pu.bff.service.sil_registry.SilRegistryRetrieverService;
 import it.gov.pagopa.pu.bff.service.sil_registry.SilRegistryRetrieverServiceImpl;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.registries.dto.generated.PagedModelSilRegistry;
 import it.gov.pagopa.pu.registries.dto.generated.RegistryOutcome;
 import it.gov.pagopa.pu.registries.dto.generated.SilRegistryDTO;
@@ -124,7 +124,7 @@ class SilRegistryRetrieverServiceImplTest {
     when(silRegistryServiceMock.getSilRegistry(registryId, accessToken)).thenReturn(expectedResult);
     when(organizationRetrieverServiceMock.getOrgFiscalCode(organizationId, loggedUser, accessToken)).thenReturn(orgFiscalCode);
 
-    assertThrows(ResourceNotFoundException.class, () ->
+    assertThrows(NotFoundException.class, () ->
       silRegistryRetrieverService.getSilRegistry(organizationId, registryId, loggedUser, accessToken));
   }
 
@@ -144,7 +144,7 @@ class SilRegistryRetrieverServiceImplTest {
     when(silRegistryServiceMock.getSilRegistry(registryId, accessToken)).thenReturn(expectedResult);
     when(organizationRetrieverServiceMock.getOrgFiscalCode(organizationId, loggedUser, accessToken)).thenReturn(null);
 
-    assertThrows(ResourceNotFoundException.class, () ->
+    assertThrows(NotFoundException.class, () ->
       silRegistryRetrieverService.getSilRegistry(organizationId, registryId, loggedUser, accessToken));
   }
 

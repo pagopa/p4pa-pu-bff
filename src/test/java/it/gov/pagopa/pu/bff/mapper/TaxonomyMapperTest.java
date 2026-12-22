@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import it.gov.pagopa.pu.bff.dto.generated.PagedTaxonomy;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.organization.dto.generated.PagedModelTaxonomy;
 import java.util.Collections;
 import org.junit.jupiter.api.Test;

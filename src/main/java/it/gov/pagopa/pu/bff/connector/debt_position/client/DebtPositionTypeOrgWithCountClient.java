@@ -1,7 +1,7 @@
 package it.gov.pagopa.pu.bff.connector.debt_position.client;
 
 import it.gov.pagopa.pu.bff.connector.debt_position.config.DebtPositionApisHolder;
-import it.gov.pagopa.pu.bff.util.PageUtils;
+import it.gov.pagopa.pu.bff.utils.PageUtils;
 import it.gov.pagopa.pu.debtpositions.dto.generated.PagedModelDebtPositionTypeOrgWithCount;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;

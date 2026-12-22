@@ -23,7 +23,7 @@ import it.gov.pagopa.pu.bff.service.debt_position_type_org.DebtPositionTypeOrgRe
 import it.gov.pagopa.pu.bff.service.debt_position_type_org_balance_cost.DebtPositionTypeOrgBalanceCostRetrieverService;
 import it.gov.pagopa.pu.bff.service.org_sil_service.OrgSilServiceRetrieverService;
 import it.gov.pagopa.pu.bff.service.spontaneous_form.SpontaneousFormRetrieverService;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.debtpositions.dto.generated.*;
 import jakarta.validation.ValidationException;
 import org.junit.jupiter.api.AfterEach;
@@ -48,7 +48,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static it.gov.pagopa.pu.bff.util.Constants.ZONEID;
+import static it.gov.pagopa.pu.bff.utils.Constants.ZONEID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 

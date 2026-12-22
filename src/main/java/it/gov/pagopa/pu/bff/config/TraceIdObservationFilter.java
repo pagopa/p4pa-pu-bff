@@ -1,6 +1,6 @@
 package it.gov.pagopa.pu.bff.config;
 
-import it.gov.pagopa.pu.bff.util.Utilities;
+import it.gov.pagopa.pu.bff.utils.Utilities;
 import jakarta.annotation.Nonnull;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

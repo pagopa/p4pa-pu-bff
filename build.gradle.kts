@@ -6,14 +6,14 @@ import java.util.*
 
 plugins {
   java
-  id("org.springframework.boot") version "4.1.2"
+  id("org.springframework.boot") version "4.2.1"
   id("io.spring.dependency-management") version "1.1.7"
   jacoco
-  id("org.sonarqube") version "7.5.0.8588"
-  id("org.openapi.generator") version "7.27.0"
+  id("org.sonarqube") version "7.6.0.18749"
+  id("org.openapi.generator") version "7.28.0"
   id("org.ajoberstar.grgit") version "5.3.3"
-  id("com.gorylenko.gradle-git-properties") version "4.0.1"
-  id("com.github.jk1.dependency-license-report") version "3.1.5"
+  id("com.gorylenko.gradle-git-properties") version "4.0.2"
+  id("com.github.jk1.dependency-license-report") version "3.1.6"
 }
 
 group = "it.gov.pagopa.payhub"
@@ -57,25 +57,24 @@ repositories {
   mavenCentral()
 }
 
-val springDocOpenApiVersion = "3.2.0"
+val springDocOpenApiVersion = "3.3.0"
 val openApiToolsVersion = "0.2.13"
-val micrometerOtelBridgeVersion = "1.7.2"
-val micrometerPrometheusVersion = "1.17.2"
+val micrometerOtelBridgeVersion = "1.8.1"
+val micrometerPrometheusVersion = "1.18.1"
 val caffeineVersion = "3.3.1"
-val httpClientVersion = "5.6.5"
-val httpCoreVersion = "5.4.4"
+val httpClientVersion = "5.7"
+val httpCoreVersion = "5.5.1"
 val kafkaAppender = "0.2.0-RC2"
-val lz4JavaVersion = "1.12.1"
+val kafkaClientVersion = "4.4.0"
 val mapStructVersion = "1.6.3"
-val commonsLang3Version = "3.21.0"
 
-val wiremockVersion = "3.13.2"
-val wiremockSpringBootVersion = "4.4.3"
+val wiremockVersion = "3.13.3"
+val wiremockSpringBootVersion = "4.4.5"
 val podamVersion = "8.0.2.RELEASE"
 
 // CVE Security dependencies
-val jackson2DatabindVersion = "2.22.3"
 val snappyJavaVersion = "1.1.10.9"
+val lz4JavaVersion = "1.11.4"
 
 dependencies {
   implementation("org.springframework.boot:spring-boot-starter-webmvc")
@@ -87,10 +86,7 @@ dependencies {
   implementation("org.springframework.data:spring-data-commons")
   implementation("io.micrometer:micrometer-tracing-bridge-otel:$micrometerOtelBridgeVersion")
   implementation("io.micrometer:micrometer-registry-prometheus:$micrometerPrometheusVersion")
-  implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springDocOpenApiVersion") {
-    exclude(group = "org.apache.commons", module = "commons-lang3")
-  }
-  implementation("org.apache.commons:commons-lang3:$commonsLang3Version")
+  implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springDocOpenApiVersion")
   implementation("org.openapitools:jackson-databind-nullable:$openApiToolsVersion")
   implementation("org.springframework.data:spring-data-commons")
   implementation("org.springframework.boot:spring-boot-starter-cache")
@@ -99,15 +95,17 @@ dependencies {
   implementation("org.apache.httpcomponents.core5:httpcore5-h2:$httpCoreVersion")
   implementation("org.apache.httpcomponents.core5:httpcore5:$httpCoreVersion")
   implementation("com.github.danielwegener:logback-kafka-appender:$kafkaAppender") {
-    exclude(group = "org.lz4", module = "lz4-java")
-      exclude(group = "org.xerial.snappy", module = "snappy-java")
+    exclude(group = "org.apache.kafka", module = "kafka-clients")
   }
-  implementation("at.yawk.lz4:lz4-java:$lz4JavaVersion")
+  implementation("org.apache.kafka:kafka-clients:$kafkaClientVersion") {
+    exclude(group = "org.xerial.snappy", module = "snappy-java")
+      exclude(group = "at.yawk.lz4", module = "lz4-java")
+  }
   implementation("org.mapstruct:mapstruct:$mapStructVersion")
 
   // CVE Security dependencies
-  implementation("com.fasterxml.jackson.core:jackson-databind:$jackson2DatabindVersion")
   implementation("org.xerial.snappy:snappy-java:$snappyJavaVersion")
+  implementation("at.yawk.lz4:lz4-java:$lz4JavaVersion")
 
   compileOnly("org.projectlombok:lombok")
   annotationProcessor("org.projectlombok:lombok")
@@ -281,7 +279,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "SilRegistry" to "it.gov.pagopa.pu.registries.dto.generated.SilRegistry",
       "RegistrySilEventType" to "it.gov.pagopa.pu.registries.dto.generated.RegistrySilEventType",
       "ScheduleEnum" to "it.gov.pagopa.pu.workflowhub.dto.generated.ScheduleEnum",
-      "RegistrySilEventType" to "it.gov.pagopa.pu.registries.dto.generated.RegistrySilEventType",
       "Assessments" to "it.gov.pagopa.pu.classification.dto.generated.Assessments",
       "PagedClassificationPaidInstallmentsView" to "it.gov.pagopa.pu.classification.dto.generated.PagedClassificationPaidInstallmentsView",
       "CreateAssessmentsDetail" to "it.gov.pagopa.pu.classification.dto.generated.CreateAssessmentsDetail",
@@ -366,7 +363,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "useSpringBoot4" to "true",
       "useJspecify" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -378,7 +374,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
 
   workerIsolation.set("process")
 }
@@ -402,7 +398,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "useSpringBoot4" to "true",
       "useJspecify" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -414,7 +409,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
 
   workerIsolation.set("process")
 }
@@ -449,7 +444,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "useSpringBoot4" to "true",
       "useJspecify" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -466,7 +460,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "removeEnumValuePrefix" to "false"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
 
   workerIsolation.set("process")
 }
@@ -495,7 +489,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "useSpringBoot4" to "true",
       "useJspecify" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
       "useJakartaEe" to "true",
       "useBeanValidation" to "true",
       "serializationLibrary" to "jackson",
@@ -506,7 +499,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
 
   workerIsolation.set("process")
 }
@@ -540,7 +533,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "useSpringBoot4" to "true",
       "useJspecify" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -552,7 +544,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
 
   workerIsolation.set("process")
 }
@@ -576,7 +568,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "useSpringBoot4" to "true",
       "useJspecify" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -599,7 +590,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "Resource" to "org.springframework.core.io.Resource"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
 
   workerIsolation.set("process")
 }
@@ -623,7 +614,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "useSpringBoot4" to "true",
       "useJspecify" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -635,7 +625,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
 
   workerIsolation.set("process")
 }
@@ -659,7 +649,6 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "useSpringBoot4" to "true",
       "useJspecify" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
       "useBeanValidation" to "true",
@@ -671,7 +660,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
       "additionalModelTypeAnnotations" to "@lombok.experimental.SuperBuilder"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
 
   workerIsolation.set("process")
 }

@@ -1,7 +1,7 @@
 package it.gov.pagopa.pu.bff.connector.workflow_hub;
 
 import it.gov.pagopa.pu.bff.connector.workflow_hub.client.WorkflowScheduleClient;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.workflowhub.dto.generated.ScheduleEnum;
 import it.gov.pagopa.pu.workflowhub.dto.generated.ScheduleInfoDTO;
 import org.junit.jupiter.api.AfterEach;

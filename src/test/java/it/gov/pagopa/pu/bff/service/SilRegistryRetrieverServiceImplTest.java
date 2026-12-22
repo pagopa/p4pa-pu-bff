@@ -10,7 +10,7 @@ import it.gov.pagopa.pu.bff.mapper.SilRegistryMapper;
 import it.gov.pagopa.pu.bff.service.organization.OrganizationRetrieverService;
 import it.gov.pagopa.pu.bff.service.sil_registry.SilRegistryRetrieverService;
 import it.gov.pagopa.pu.bff.service.sil_registry.SilRegistryRetrieverServiceImpl;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.registries.dto.generated.PagedModelSilRegistry;
 import it.gov.pagopa.pu.registries.dto.generated.RegistryOutcome;
 import it.gov.pagopa.pu.registries.dto.generated.SilRegistryDTO;

@@ -2,7 +2,7 @@ package it.gov.pagopa.pu.bff.mapper;
 
 import it.gov.pagopa.pu.bff.dto.PaymentOptionsExtendedDTO;
 import it.gov.pagopa.pu.bff.dto.generated.DebtPositionDetailDTO;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.debtpositions.dto.generated.*;
 import java.time.LocalDate;
 import org.apache.commons.lang3.StringUtils;
@@ -21,7 +21,7 @@ import uk.co.jemos.podam.api.PodamFactory;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static it.gov.pagopa.pu.bff.util.Constants.INSTALLMENT_REMITTANCE_INFORMATION_PLACEHOLDER;
+import static it.gov.pagopa.pu.bff.utils.Constants.INSTALLMENT_REMITTANCE_INFORMATION_PLACEHOLDER;
 import static org.mockito.ArgumentMatchers.anyList;
 
 @ExtendWith(MockitoExtension.class)

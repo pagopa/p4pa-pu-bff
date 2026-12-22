@@ -18,7 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.ArrayList;
 import java.util.List;
 
-import static it.gov.pagopa.pu.bff.util.Utilities.checkImmutableField;
+import static it.gov.pagopa.pu.bff.utils.Utilities.checkImmutableField;
 
 @Service
 public class OrgSilServiceStorerServiceImpl implements OrgSilServiceStorerService {

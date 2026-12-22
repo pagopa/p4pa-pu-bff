@@ -5,7 +5,7 @@ import it.gov.pagopa.pu.bff.connector.organization.client.OrgSubUnitEntityClient
 import it.gov.pagopa.pu.bff.connector.organization.client.OrgSubUnitEntityExtendedClient;
 import it.gov.pagopa.pu.bff.connector.organization.client.OrgSubUnitSearchClient;
 import it.gov.pagopa.pu.bff.dto.PagedOrgSubUnitFiltersDTO;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.organization.dto.generated.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

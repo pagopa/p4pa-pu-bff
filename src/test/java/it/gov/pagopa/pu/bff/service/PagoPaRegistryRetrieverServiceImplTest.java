@@ -10,7 +10,7 @@ import it.gov.pagopa.pu.bff.mapper.PagoPaRegistryMapper;
 import it.gov.pagopa.pu.bff.service.organization.OrganizationRetrieverService;
 import it.gov.pagopa.pu.bff.service.pagopa_registry.PagoPaRegistryRetrieverService;
 import it.gov.pagopa.pu.bff.service.pagopa_registry.PagoPaRegistryRetrieverServiceImpl;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.registries.dto.generated.PagedModelPagoPaRegistry;
 import it.gov.pagopa.pu.registries.dto.generated.PagoPaRegistryDTO;
 import it.gov.pagopa.pu.registries.dto.generated.RegistryOutcome;

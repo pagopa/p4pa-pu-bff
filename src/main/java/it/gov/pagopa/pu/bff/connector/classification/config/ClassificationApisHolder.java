@@ -3,13 +3,11 @@ package it.gov.pagopa.pu.bff.connector.classification.config;
 import it.gov.pagopa.pu.bff.config.rest.HttpClientErrorJsonBodyHandler;
 import it.gov.pagopa.pu.bff.connector.classification.mapper.ClassificationErrorDTOMapper;
 import it.gov.pagopa.pu.classification.generated.ApiClient;
-import it.gov.pagopa.pu.classification.generated.BaseApi;
 import it.gov.pagopa.pu.classification.client.generated.*;
 import it.gov.pagopa.pu.classification.dto.generated.ClassificationErrorDTO;
 import jakarta.annotation.PreDestroy;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
 @Service
@@ -35,18 +33,14 @@ public class ClassificationApisHolder {
 
   public ClassificationApisHolder(
     ClassificationApiClientConfig clientConfig,
-    RestTemplateBuilder restTemplateBuilder,
+    RestClient.Builder restClientBuilder,
     JsonMapper jsonMapper
   ) {
-    RestTemplate restTemplate = restTemplateBuilder.build();
-    ApiClient apiClient = new ApiClient(restTemplate);
+    RestClient restClient = clientConfig.buildRestClient(restClientBuilder,
+      new HttpClientErrorJsonBodyHandler<>(jsonMapper, "CLASSIFICATION", ClassificationErrorDTO.class, ClassificationErrorDTOMapper::map));
+    ApiClient apiClient = new ApiClient(restClient);
     apiClient.setBasePath(clientConfig.getBaseUrl());
     apiClient.setBearerToken(bearerTokenHolder::get);
-    apiClient.setMaxAttemptsForRetry(Math.max(1, clientConfig.getMaxAttempts()));
-    apiClient.setWaitTimeMillis(clientConfig.getWaitTimeMillis());
-    restTemplate.setErrorHandler(new HttpClientErrorJsonBodyHandler<>(jsonMapper, "CLASSIFICATION", clientConfig.isPrintBodyWhenError(),
-      ClassificationErrorDTO.class, ClassificationErrorDTOMapper::map)
-    );
 
     this.paymentsReportingViewSearchControllerApi = new PaymentsReportingViewSearchControllerApi(apiClient);
     this.paymentsReportingSearchControllerApi = new PaymentsReportingSearchControllerApi(apiClient);
@@ -135,7 +129,7 @@ public class ClassificationApisHolder {
     return getApi(accessToken, assessmentsEntityExtendedControllerApi);
   }
 
-  private <T extends BaseApi> T getApi(String accessToken, T api) {
+  private <T> T getApi(String accessToken, T api) {
     bearerTokenHolder.set(accessToken);
     return api;
   }

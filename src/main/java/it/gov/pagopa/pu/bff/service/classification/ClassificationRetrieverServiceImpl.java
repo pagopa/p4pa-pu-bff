@@ -11,7 +11,7 @@ import it.gov.pagopa.pu.bff.mapper.ClassificationDetailDTOMapper;
 import it.gov.pagopa.pu.bff.mapper.TreasuredClassificationExtendedDTOMapper;
 import it.gov.pagopa.pu.bff.service.AuthorizationService;
 import it.gov.pagopa.pu.bff.service.debt_position_type_org.DebtPositionTypeOrgRetrieverService;
-import it.gov.pagopa.pu.bff.util.DateUtils;
+import it.gov.pagopa.pu.bff.utils.DateUtils;
 import it.gov.pagopa.pu.classification.dto.generated.*;
 import it.gov.pagopa.pu.organization.dto.generated.Organization;
 import org.apache.commons.lang3.StringUtils;
@@ -219,20 +219,14 @@ public class ClassificationRetrieverServiceImpl implements ClassificationRetriev
   }
 
   private static List<ClassificationsEnum> getLabels(Organization organization) {
-    Set<ClassificationsEnum> excludedLabels = getExcludedClassificationsEnums(organization);
+    Set<ClassificationsEnum> excludedLabels = getExcludedLabels(organization);
 
     return Arrays.stream(ClassificationsEnum.values())
       .filter(label -> !excludedLabels.contains(label))
       .toList();
   }
 
-  public static Set<String> getExcludedLabels(Organization organization) {
-    return getExcludedClassificationsEnums(organization).stream()
-      .map(ClassificationsEnum::getValue)
-      .collect(Collectors.toSet());
-  }
-
-  private static Set<ClassificationsEnum> getExcludedClassificationsEnums(Organization organization) {
+  private static Set<ClassificationsEnum> getExcludedLabels(Organization organization) {
     Set<ClassificationsEnum> excludedEnums = new HashSet<>();
 
     if (!organization.getFlagPaymentNotification()) {

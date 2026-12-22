@@ -1,4 +1,4 @@
-package it.gov.pagopa.pu.bff.util;
+package it.gov.pagopa.pu.bff.utils;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.lang.reflect.InvocationTargetException;

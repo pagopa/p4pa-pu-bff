@@ -1,7 +1,7 @@
 package it.gov.pagopa.pu.bff.mapper;
 
 import it.gov.pagopa.pu.bff.dto.generated.PagedSilRegistry;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.registries.dto.generated.PagedModelSilRegistry;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;

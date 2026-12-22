@@ -1,4 +1,4 @@
-package it.gov.pagopa.pu.bff.util;
+package it.gov.pagopa.pu.bff.utils;
 
 import java.util.Collections;
 import java.util.List;

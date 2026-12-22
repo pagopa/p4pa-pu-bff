@@ -4,7 +4,7 @@ import it.gov.pagopa.pu.auth.dto.generated.UserInfo;
 import it.gov.pagopa.pu.bff.connector.auth.client.AuthzClient;
 import it.gov.pagopa.pu.bff.dto.generated.ExportFile;
 import it.gov.pagopa.pu.bff.dto.generated.PagedExportFile;
-import it.gov.pagopa.pu.bff.util.UserUtils;
+import it.gov.pagopa.pu.bff.utils.UserUtils;
 import it.gov.pagopa.pu.processexecutions.dto.generated.PagedModelExportFile;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;

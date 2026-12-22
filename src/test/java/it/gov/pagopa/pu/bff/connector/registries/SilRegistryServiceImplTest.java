@@ -3,7 +3,7 @@ package it.gov.pagopa.pu.bff.connector.registries;
 import it.gov.pagopa.pu.bff.connector.registries.client.SilRegistryClient;
 import it.gov.pagopa.pu.bff.connector.registries.client.SilRegistrySearchClient;
 import it.gov.pagopa.pu.bff.dto.SilRegistryFiltersDTO;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.registries.dto.generated.PagedModelSilRegistry;
 import it.gov.pagopa.pu.registries.dto.generated.SilRegistryDTO;
 import org.junit.jupiter.api.BeforeEach;

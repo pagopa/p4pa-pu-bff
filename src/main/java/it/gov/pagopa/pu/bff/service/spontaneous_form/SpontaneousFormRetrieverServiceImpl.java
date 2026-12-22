@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static it.gov.pagopa.pu.bff.util.Utilities.checkImmutableField;
+import static it.gov.pagopa.pu.bff.utils.Utilities.checkImmutableField;
 
 @Service
 public class SpontaneousFormRetrieverServiceImpl implements SpontaneousFormRetrieverService {

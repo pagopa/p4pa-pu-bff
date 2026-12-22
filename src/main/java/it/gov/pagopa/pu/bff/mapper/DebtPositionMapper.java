@@ -1,7 +1,7 @@
 package it.gov.pagopa.pu.bff.mapper;
 
 import it.gov.pagopa.pu.bff.dto.generated.DebtPositionDetailDTO;
-import it.gov.pagopa.pu.bff.util.Utilities;
+import it.gov.pagopa.pu.bff.utils.Utilities;
 import it.gov.pagopa.pu.debtpositions.dto.generated.*;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;

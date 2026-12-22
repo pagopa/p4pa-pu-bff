@@ -7,7 +7,7 @@ import it.gov.pagopa.pu.bff.dto.generated.UserInfoDTO;
 import it.gov.pagopa.pu.bff.mapper.UserInfoDTOMapper;
 import it.gov.pagopa.pu.bff.security.SecurityUtilsTest;
 import it.gov.pagopa.pu.bff.service.AuthorizationService;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

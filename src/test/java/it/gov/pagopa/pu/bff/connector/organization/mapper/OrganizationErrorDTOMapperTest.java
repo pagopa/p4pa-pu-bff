@@ -2,7 +2,7 @@ package it.gov.pagopa.pu.bff.connector.organization.mapper;
 
 import it.gov.pagopa.pu.bff.config.rest.PuErrorDTO;
 import it.gov.pagopa.pu.bff.dto.generated.ErrorFieldDTO;
-import it.gov.pagopa.pu.bff.util.TestUtils;
+import it.gov.pagopa.pu.bff.utils.TestUtils;
 import it.gov.pagopa.pu.organization.dto.generated.OrganizationErrorDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
